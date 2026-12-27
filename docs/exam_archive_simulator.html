@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="navy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المَرصَد الأكاديمي — أرشيف وتحليل الامتحانات</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* ============== TWO CURATED BESPOKE PALETTES ============== */
+    html[data-theme="navy"] {
+      --bg-base: #08101c;
+      --bg-deep: #050a12;
+      --bg-surface: #0f1b2d;
+      --bg-surface-2: #14233a;
+      --bg-surface-3: #1b2f4d;
+      --line: rgba(148, 179, 214, 0.16);
+      --line-strong: rgba(229, 174, 72, 0.42);
+      --ink: #eef4fb;
+      --ink-muted: #98aec8;
+      --ink-soft: #6f86a3;
+      --brand: #e5ae48;        /* Archival Brass Gold */
+      --brand-soft: rgba(229, 174, 72, 0.14);
+      --brand-glow: rgba(229, 174, 72, 0.28);
+      --brand-ink: #1a1204;
+      --c-lecture: #38bdf8;    /* Sapphire Cyan */
+      --c-lecture-bg: rgba(56, 189, 248, 0.14);
+      --c-section: #f59e0b;    /* Warm Amber */
+      --c-section-bg: rgba(245, 158, 11, 0.14);
+      --c-both: #10b981;       /* Verified Emerald */
+      --c-both-bg: rgba(16, 185, 129, 0.14);
+      --c-exam: #fb7185;       /* Coral Crimson */
+      --c-exam-bg: rgba(251, 113, 133, 0.14);
+      --ambient-1: rgba(56, 189, 248, 0.13);
+      --ambient-2: rgba(229, 174, 72, 0.11);
+      --paper-bg: #101d31;
+      --shadow-card: 0 12px 34px -16px rgba(0, 0, 0, 0.72);
+    }
+
+    html[data-theme="ivory"] {
+      --bg-base: #f4efe6;
+      --bg-deep: #ebe3d5;
+      --bg-surface: #fdfaf3;
+      --bg-surface-2: #f1eadc;
+      --bg-surface-3: #e7decb;
+      --line: rgba(24, 39, 60, 0.13);
+      --line-strong: rgba(176, 124, 29, 0.45);
+      --ink: #162235;
+      --ink-muted: #4b5d76;
+      --ink-soft: #6c7e96;
+      --brand: #1b3b6f;        /* Royal Archival Navy */
+      --brand-soft: rgba(27, 59, 111, 0.10);
+      --brand-glow: rgba(27, 59, 111, 0.20);
+      --brand-ink: #fdfaf3;
+      --c-lecture: #0b6fa4;
+      --c-lecture-bg: rgba(11, 111, 164, 0.10);
+      --c-section: #b86b00;
+      --c-section-bg: rgba(184, 107, 0, 0.11);
+      --c-both: #0d7a57;
+      --c-both-bg: rgba(13, 122, 87, 0.11);
+      --c-exam: #b83246;
+      --c-exam-bg: rgba(184, 50, 70, 0.10);
+      --ambient-1: rgba(27, 59, 111, 0.06);
+      --ambient-2: rgba(184, 134, 11, 0.08);
+      --paper-bg: #fffdf8;
+      --shadow-card: 0 12px 28px -18px rgba(22, 34, 53, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--ink);
+      font-family: "IBM Plex Sans Arabic", "Cairo", "Tajawal", "Segoe UI", Tahoma, sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    /* Ambient layered background — NO flat plastic, NO cheap neon grid */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 45% at 12% 8%, var(--ambient-1), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 88% 4%, var(--ambient-2), transparent 68%),
+        radial-gradient(ellipse 50% 40% at 50% 96%, var(--ambient-1), transparent 72%);
+    }
+    /* Delicate archival paper grain */
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    .shell { position: relative; z-index: 2; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; direction: ltr; unicode-bidi: embed; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Archival cards */
+    .arc-card {
+      background: linear-gradient(160deg, var(--bg-surface) 0%, color-mix(in srgb, var(--bg-surface-2) 60%, var(--bg-surface)) 100%);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s cubic-bezier(.22,1,.36,1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .arc-card-hover:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-strong);
+      box-shadow: 0 18px 36px -18px rgba(0,0,0,0.45), 0 0 0 1px var(--brand-soft);
+    }
+
+    /* Glassy sticky top bar */
+    .arc-header {
+      background: color-mix(in srgb, var(--bg-base) 84%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Archival stamp seal */
+    .stamp {
+      border: 1.5px dashed var(--c-both);
+      color: var(--c-both);
+      background: var(--c-both-bg);
+      transform: rotate(-3deg);
+    }
+
+    /* Source badges */
+    .chip-lecture { color: var(--c-lecture); background: var(--c-lecture-bg); border: 1px solid color-mix(in srgb, var(--c-lecture) 36%, transparent); }
+    .chip-section { color: var(--c-section); background: var(--c-section-bg); border: 1px solid color-mix(in srgb, var(--c-section) 38%, transparent); }
+    .chip-both    { color: var(--c-both);    background: var(--c-both-bg);    border: 1px solid color-mix(in srgb, var(--c-both) 36%, transparent); }
+    .chip-exam    { color: var(--c-exam);    background: var(--c-exam-bg);    border: 1px solid color-mix(in srgb, var(--c-exam) 36%, transparent); }
+    .chip-brand   { color: var(--brand);     background: var(--brand-soft);   border: 1px solid var(--line-strong); }
+    .chip-muted   { color: var(--ink-muted); background: var(--bg-surface-2); border: 1px solid var(--line); }
+
+    /* Nav tabs */
+    .nav-btn {
+      position: relative;
+      color: var(--ink-muted);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+    .nav-btn:hover { color: var(--ink); background: var(--bg-surface-2); }
+    .nav-btn.active {
+      color: var(--brand-ink);
+      background: var(--brand);
+      box-shadow: 0 6px 20px -6px var(--brand-glow);
+    }
+
+    /* Heatmap cells */
+    .hm-cell {
+      transition: transform 0.18s cubic-bezier(.22,1,.36,1), filter 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .hm-cell:hover {
+      transform: scale(1.09);
+      z-index: 5;
+      box-shadow: 0 8px 20px -6px rgba(0,0,0,0.55), 0 0 0 2px var(--brand);
+    }
+    .hm-row-hl {
+      background: color-mix(in srgb, var(--brand) 11%, var(--bg-surface-2)) !important;
+    }
+    .hm-col-hl {
+      color: var(--brand) !important;
+    }
+
+    /* Animations */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .stagger > * {
+      opacity: 0;
+      animation: riseIn 0.45s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    .stagger > *:nth-child(1) { animation-delay: 0.03s; }
+    .stagger > *:nth-child(2) { animation-delay: 0.08s; }
+    .stagger > *:nth-child(3) { animation-delay: 0.13s; }
+    .stagger > *:nth-child(4) { animation-delay: 0.18s; }
+    .stagger > *:nth-child(5) { animation-delay: 0.23s; }
+    .stagger > *:nth-child(6) { animation-delay: 0.28s; }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.45); opacity: 0.45; }
+    }
+    .pulse-ring {
+      position: relative;
+    }
+    .pulse-ring::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: currentColor;
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    @keyframes barGrow {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+    .bar-grow {
+      transform-origin: right center;
+      animation: barGrow 0.75s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    @keyframes colGrow {
+      from { transform: scaleY(0); }
+      to   { transform: scaleY(1); }
+    }
+    .col-grow {
+      transform-origin: bottom center;
+      animation: colGrow 0.7s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    @keyframes sweepHL {
+      from { opacity: 0; transform: translateX(10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .hl-sweep { animation: sweepHL 0.4s cubic-bezier(.22,1,.36,1) forwards; }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-in { animation: modalIn 0.28s cubic-bezier(.22,1,.36,1) forwards; }
+
+    @keyframes dashDraw {
+      from { stroke-dashoffset: 260; }
+      to   { stroke-dashoffset: var(--target-offset, 0); }
+    }
+    .ring-draw {
+      stroke-dasharray: 260;
+      animation: dashDraw 1s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-slow { animation: floatSlow 4s ease-in-out infinite; }
+
+    /* Exam night dramatic mode */
+    body.exam-night .arc-header {
+      border-bottom-color: color-mix(in srgb, var(--c-exam) 55%, var(--line));
+      box-shadow: 0 6px 30px -12px color-mix(in srgb, var(--c-exam) 45%, transparent);
+    }
+    .exam-night-card {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--c-exam) 12%, var(--bg-surface)) 0%, var(--bg-surface) 60%);
+      border: 1px solid color-mix(in srgb, var(--c-exam) 45%, var(--line));
+      box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--c-exam) 50%, transparent);
+    }
+
+    /* PDF Archival paper */
+    .paper-doc {
+      background: var(--paper-bg);
+      border: 1px solid var(--line-strong);
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.06), 0 16px 32px -18px rgba(0,0,0,0.5);
+    }
+
+    /* Archive dossier spine */
+    .spine-exam    { background: var(--c-exam); }
+    .spine-lecture { background: var(--c-lecture); }
+    .spine-section { background: var(--c-section); }
+    .spine-analysis{ background: var(--c-both); }
+
+    /* Form controls */
+    .arc-input {
+      background: var(--bg-deep);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .arc-input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+      outline: none;
+    }
+    .arc-input::placeholder { color: var(--ink-soft); }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="ambient-bg"></div>
+  <div class="grain"></div>
+
+  <div class="shell min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="arc-header sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border" style="background: var(--brand-soft); border-color: var(--line-strong);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="color: var(--brand);">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              <path d="M8 12l2.5-3 2.5 2 3-4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">المَرصَد الأكاديمي</h1>
+              <span class="hidden sm:inline-flex mono text-xs px-2 py-0.5 rounded-md chip-brand">CS204 · T1</span>
+            </div>
+            <p class="text-xs truncate" style="color: var(--ink-muted);">أرشيف توثيقي وتحليلي للامتحانات والمحاضرات والسكاشن</p>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center gap-2">
+          <!-- Theme switcher -->
+          <button onclick="toggleTheme()" id="themeBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition hover:scale-[1.02]" style="background: var(--bg-surface); border-color: var(--line); color: var(--ink);" title="بدّل بين الثيم الكحلي التحليلي والورق العاجي الأرشيفي">
+            <span id="themeIcon">📜</span>
+            <span id="themeLabel" class="hidden sm:inline">أرشيفي عاجي</span>
+          </button>
+
+          <!-- Search -->
+          <button onclick="openCmd()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 border transition hover:scale-[1.02]" style="background: var(--bg-surface); border-color: var(--line); color: var(--ink-muted);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="hidden sm:inline">بحث فوري</span>
+            <kbd class="hidden md:inline mono text-xs px-1.5 py-0.5 rounded border" style="background: var(--bg-deep); border-color: var(--line); color: var(--ink-soft);">Ctrl+K</kbd>
+          </button>
+
+          <!-- Exam night -->
+          <button onclick="toggleExamNight()" id="examNightBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition hover:scale-[1.03]" style="background: var(--c-exam-bg); border-color: color-mix(in srgb, var(--c-exam) 40%, transparent); color: var(--c-exam);">
+            <span>⚡</span>
+            <span class="hidden sm:inline">ليلة الامتحان</span>
+          </button>
+
+          <!-- Admin -->
+          <button onclick="switchTab('admin')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition hover:scale-[1.03]" style="background: var(--brand-soft); border-color: var(--line-strong); color: var(--brand);">
+            <span class="w-2 h-2 rounded-full pulse-ring inline-block" style="background: var(--c-both); color: var(--c-both);"></span>
+            <span class="hidden sm:inline">الأدمن</span>
+            <span id="liveBadge" class="mono text-xs px-1.5 rounded-full tabular" style="background: var(--bg-deep); color: var(--ink);">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Strip -->
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center justify-between gap-3">
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap py-0.5">
+          <button data-tab="overview"  onclick="switchTab('overview')"  class="nav-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold">الرئيسية والمرصد</button>
+          <button data-tab="archive"   onclick="switchTab('archive')"   class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold">خزانة الأرشيف</button>
+          <button data-tab="analytics" onclick="switchTab('analytics')" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold">استوديو التحليلات</button>
+          <button data-tab="topics"    onclick="switchTab('topics')"    class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold">ملفات الموضوعات</button>
+          <button data-tab="admin"     onclick="switchTab('admin')"     class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold">غرفة عمليات الأدمن</button>
+        </nav>
+
+        <div class="hidden lg:flex items-center gap-3 text-xs shrink-0" style="color: var(--ink-muted);">
+          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--c-lecture);"></i>محاضرة</span>
+          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--c-section);"></i>سكشن</span>
+          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--c-both);"></i>مشترك ذهبي</span>
+          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--c-exam);"></i>امتحان</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN ==================== -->
+    <main class="max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 space-y-6 flex-1">
+
+      <!-- Exam-Night Mode Overlay Card -->
+      <section id="examNightPanel" class="hidden exam-night-card rounded-2xl p-5 modal-in">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="chip-exam text-xs px-2.5 py-0.5 rounded-full font-extrabold">⚡ وضع ليلة الامتحان — قاعدة 80/20</span>
+              <span class="text-xs" style="color: var(--ink-muted);">تقدمك محفوظ تلقائياً بدون تسجيل</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold">أهم 4 نقاط تصنع 76% من درجات الترم الأول</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <!-- Animated Progress Ring -->
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border" style="background: var(--bg-deep); border-color: var(--line);">
+              <svg width="34" height="34" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="14" fill="none" stroke="var(--line)" stroke-width="4"/>
+                <circle id="cramRing" cx="18" cy="18" r="14" fill="none" stroke="var(--c-exam)" stroke-width="4" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="88" transform="rotate(-90 18 18)" style="transition: stroke-dashoffset 0.5s ease;"/>
+              </svg>
+              <span id="cramPct" class="mono text-sm font-extrabold tabular">0/4</span>
+            </div>
+            <button onclick="toggleExamNight()" class="text-xs px-3 py-2 rounded-xl border font-bold" style="background: var(--bg-surface-2); border-color: var(--line);">إغلاق</button>
+          </div>
+        </div>
+        <div id="cramGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- =============== TAB 1: OVERVIEW =============== -->
+      <section id="tab-overview" class="tab-panel space-y-6">
+
+        <!-- Hero Observatory Banner -->
+        <div class="arc-card rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+          <!-- Decorative archival compass rings -->
+          <svg class="pointer-events-none hidden md:block absolute -left-16 -top-16 opacity-20" width="280" height="280" viewBox="0 0 280 280" fill="none">
+            <circle cx="140" cy="140" r="128" stroke="var(--brand)" stroke-width="1" stroke-dasharray="4 6"/>
+            <circle cx="140" cy="140" r="96" stroke="var(--c-lecture)" stroke-width="1"/>
+            <circle cx="140" cy="140" r="64" stroke="var(--c-both)" stroke-width="1" stroke-dasharray="2 4"/>
+            <line x1="140" y1="0" x2="140" y2="280" stroke="var(--line)" stroke-width="1"/>
+            <line x1="0" y1="140" x2="280" y2="140" stroke="var(--line)" stroke-width="1"/>
+          </svg>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="chip-brand mono px-2.5 py-1 rounded-full font-bold">ARCHIVE · 2021 — 2025</span>
+                <span class="chip-both px-2.5 py-1 rounded-full font-bold flex items-center gap-1.5">
+                  <i class="w-1.5 h-1.5 rounded-full inline-block pulse-ring" style="background: var(--c-both); color: var(--c-both);"></i>
+                  موثّق ثلاثياً (امتحان + محاضرة + سكشن)
+                </span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+                كل امتحان قديم… متفكك، ومربوط بصفحة <span style="color: var(--c-lecture);">المحاضرة</span> ومسألة <span style="color: var(--c-section);">السكشن</span>
+              </h2>
+              <p class="text-sm leading-relaxed" style="color: var(--ink-muted);">
+                دخول مفتوح لدفعتك من غير تسجيل حساب. تحليلات دقيقة مبنية على أرقام حقيقية، ومؤشرات تغطية، وعارض توثيق مزدوج يعرضلك الصفحة المظللة من الـ PDF فوراً.
+              </p>
+
+              <!-- Search Bar -->
+              <div class="pt-1 max-w-xl">
+                <div class="flex items-center gap-2 rounded-xl p-1.5 border" style="background: var(--bg-deep); border-color: var(--line-strong); box-shadow: 0 10px 30px -16px var(--brand-glow);">
+                  <svg class="mr-2 shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color: var(--brand);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="heroSearch" type="text" placeholder="ابحث عن: AVL، Dijkstra، سكشن 3، امتحان 2025..." class="w-full bg-transparent outline-none text-sm py-1.5" style="color: var(--ink);" onkeydown="if(event.key==='Enter') runHeroSearch()"/>
+                  <button onclick="runHeroSearch()" class="px-4 py-2 rounded-lg text-xs font-extrabold shrink-0 transition hover:brightness-110" style="background: var(--brand); color: var(--brand-ink);">ابحث في الأرشيف</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs">
+                  <span style="color: var(--ink-soft);">اختصارات سريعة:</span>
+                  <button onclick="quickSearch('AVL')" class="chip-lecture px-2.5 py-0.5 rounded-full font-semibold hover:scale-105 transition">AVL</button>
+                  <button onclick="quickSearch('Dijkstra')" class="chip-section px-2.5 py-0.5 rounded-full font-semibold hover:scale-105 transition">Dijkstra</button>
+                  <button onclick="quickSearch('Hash')" class="chip-both px-2.5 py-0.5 rounded-full font-semibold hover:scale-105 transition">Hashing</button>
+                  <button onclick="quickSearch('موضوع-ناقص')" class="chip-exam px-2.5 py-0.5 rounded-full font-semibold hover:scale-105 transition">جرّب بحث صفري للأدمن</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Archival Seal Visual -->
+            <div class="float-slow hidden lg:flex flex-col items-center justify-center w-48 shrink-0 p-4 rounded-2xl border text-center space-y-2" style="background: var(--bg-deep); border-color: var(--line-strong);">
+              <svg width="96" height="96" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="41" fill="none" stroke="var(--bg-surface-3)" stroke-width="8"/>
+                <circle cx="50" cy="50" r="41" fill="none" stroke="var(--c-both)" stroke-width="8" stroke-linecap="round" class="ring-draw" style="--target-offset: 21;" transform="rotate(-90 50 50)"/>
+                <text x="50" y="48" text-anchor="middle" font-size="20" font-weight="800" fill="var(--ink)" class="tabular">92%</text>
+                <text x="50" y="64" text-anchor="middle" font-size="11" fill="var(--ink-muted)">ربط ثلاثي</text>
+              </svg>
+              <span class="stamp text-xs font-extrabold px-2.5 py-0.5 rounded">VERIFIED ARCHIVE</span>
+              <span class="mono text-xs" style="color: var(--ink-soft);">131 / 142 سؤال</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated KPI Strip with Sparklines -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 stagger">
+          <div class="arc-card arc-card-hover rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold" style="color: var(--ink-muted);">امتحانات موثّقة</span>
+              <span class="chip-exam mono text-xs px-1.5 py-0.5 rounded font-bold">PDF</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="text-3xl font-extrabold tabular counter" data-target="10">0</span>
+              <svg width="64" height="24" viewBox="0 0 64 24"><polyline points="2,20 16,15 30,17 44,9 62,4" fill="none" stroke="var(--c-exam)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p class="text-xs" style="color: var(--ink-soft);">2021 – 2025 · دور أول وثانٍ</p>
+          </div>
+
+          <div class="arc-card arc-card-hover rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold" style="color: var(--ink-muted);">أسئلة مفكّكة</span>
+              <span class="chip-lecture mono text-xs px-1.5 py-0.5 rounded font-bold">Q-BANK</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="text-3xl font-extrabold tabular counter" data-target="142">0</span>
+              <svg width="64" height="24" viewBox="0 0 64 24"><polyline points="2,18 16,16 30,12 44,8 62,3" fill="none" stroke="var(--c-lecture)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p class="text-xs" style="color: var(--ink-soft);">مربوطة بالصفحة والسؤال</p>
+          </div>
+
+          <div class="arc-card arc-card-hover rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold" style="color: var(--ink-muted);">محاضرات وسكاشن</span>
+              <span class="chip-both mono text-xs px-1.5 py-0.5 rounded font-bold">REFS</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="text-3xl font-extrabold tabular counter" data-target="18">0</span>
+              <svg width="64" height="24" viewBox="0 0 64 24">
+                <rect x="4" y="10" width="9" height="12" rx="2" fill="var(--c-lecture)"/>
+                <rect x="17" y="4" width="9" height="18" rx="2" fill="var(--c-lecture)"/>
+                <rect x="34" y="8" width="9" height="14" rx="2" fill="var(--c-section)"/>
+                <rect x="47" y="13" width="9" height="9" rx="2" fill="var(--c-section)"/>
+              </svg>
+            </div>
+            <p class="text-xs" style="color: var(--ink-soft);">11 محاضرة · 7 سكاشن</p>
+          </div>
+
+          <div class="arc-card arc-card-hover rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold" style="color: var(--ink-muted);">عائد السكاشن</span>
+              <span class="chip-section mono text-xs px-1.5 py-0.5 rounded font-bold">YIELD</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="text-3xl font-extrabold tabular"><span class="counter" data-target="64">0</span>%</span>
+              <svg width="64" height="24" viewBox="0 0 64 24"><polyline points="2,19 16,14 30,16 44,7 62,5" fill="none" stroke="var(--c-section)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p class="text-xs" style="color: var(--ink-soft);">أفكار مطابقة من الشيتات</p>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE HEATMAP WITH CROSSHAIR -->
+        <div class="arc-card rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base sm:text-lg font-extrabold">خريطة الحرارة الزمنية</h3>
+                <span class="chip-brand text-xs px-2 py-0.5 rounded-full font-bold">تفاعلية · Crosshair</span>
+              </div>
+              <p class="text-xs mt-1" style="color: var(--ink-muted);">مرّر على أي خلية لتسليط الضوء على الصف والسنة، واضغط لفتح التوثيق المزدوج (PDF + محاضرة + سكشن)</p>
+            </div>
+            <div class="flex items-center gap-1 p-1 rounded-xl border" style="background: var(--bg-deep); border-color: var(--line);">
+              <button data-hm="lectures" onclick="setHmMode('lectures')" class="hm-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">المحاضرات</button>
+              <button data-hm="sections" onclick="setHmMode('sections')" class="hm-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">السكاشن</button>
+              <button data-hm="topics"   onclick="setHmMode('topics')"   class="hm-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">الموضوعات</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto pb-1">
+            <table class="w-full min-w-[620px] border-separate border-spacing-2 text-xs">
+              <thead id="hmHead"></thead>
+              <tbody id="hmBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Legend + Hover Readout -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t text-xs" style="border-color: var(--line);">
+            <div class="flex flex-wrap items-center gap-2" style="color: var(--ink-muted);">
+              <span>شدة الدرجات:</span>
+              <span class="px-2 py-0.5 rounded-md font-bold" style="background: var(--bg-surface-2); color: var(--ink-soft);">0</span>
+              <span class="px-2 py-0.5 rounded-md font-bold" style="background: color-mix(in srgb, var(--c-lecture) 28%, var(--bg-surface)); color: var(--ink);">2–5</span>
+              <span class="px-2 py-0.5 rounded-md font-bold" style="background: color-mix(in srgb, var(--c-lecture) 52%, var(--bg-surface)); color: var(--ink);">6–10</span>
+              <span class="px-2 py-0.5 rounded-md font-bold" style="background: color-mix(in srgb, var(--brand) 78%, var(--bg-surface)); color: var(--brand-ink);">11–16</span>
+              <span class="px-2 py-0.5 rounded-md font-bold" style="background: var(--c-exam); color: #fff;">+17</span>
+            </div>
+            <div id="hmReadout" class="mono px-3 py-1 rounded-lg border" style="background: var(--bg-deep); border-color: var(--line); color: var(--brand);">مرّر على أي خلية للمعاينة السريعة</div>
+          </div>
+        </div>
+
+        <!-- Editorial Portal Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 stagger">
+          <button onclick="switchTab('archive')" class="text-right arc-card arc-card-hover rounded-2xl p-5 flex flex-col gap-3 group relative overflow-hidden">
+            <div class="h-1 w-full absolute top-0 left-0 right-0" style="background: var(--c-lecture);"></div>
+            <span class="chip-lecture text-xs px-2.5 py-0.5 rounded-full font-bold w-fit">خزانة الأرشيف</span>
+            <h4 class="text-base font-extrabold">ملفات الامتحانات والمحاضرات والسكاشن</h4>
+            <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">بطاقات بتصميم ملفات مكتبية مع بصمة SHA-256، فلاتر فورية، وجدول بحثي متكامل.</p>
+            <span class="text-xs font-bold mt-auto flex items-center gap-1 group-hover:-translate-x-1 transition" style="color: var(--c-lecture);">افتح الخزانة ←</span>
+          </button>
+
+          <button onclick="switchTab('analytics')" class="text-right arc-card arc-card-hover rounded-2xl p-5 flex flex-col gap-3 group relative overflow-hidden">
+            <div class="h-1 w-full absolute top-0 left-0 right-0" style="background: var(--c-both);"></div>
+            <span class="chip-both text-xs px-2.5 py-0.5 rounded-full font-bold w-fit">استوديو التحليلات</span>
+            <h4 class="text-base font-extrabold">خرائط الأوزان ومقارنة السنين</h4>
+            <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">مخطط Donut لمثلث التغطية، مصفوفة أولوية تفاعلية، وتطور أشكال الأسئلة عبر 5 سنوات.</p>
+            <span class="text-xs font-bold mt-auto flex items-center gap-1 group-hover:-translate-x-1 transition" style="color: var(--c-both);">ادخل الاستوديو ←</span>
+          </button>
+
+          <button onclick="toggleExamNight(true)" class="text-right arc-card arc-card-hover rounded-2xl p-5 flex flex-col gap-3 group relative overflow-hidden">
+            <div class="h-1 w-full absolute top-0 left-0 right-0" style="background: var(--c-exam);"></div>
+            <span class="chip-exam text-xs px-2.5 py-0.5 rounded-full font-bold w-fit">⚡ تركيز عالي</span>
+            <h4 class="text-base font-extrabold">وضع ليلة الامتحان (80/20)</h4>
+            <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">يركّزلك على أعلى 4 موضوعات تصنع 76% من الدرجات مع عدّاد مراجعة دائري محفوظ بجهازك.</p>
+            <span class="text-xs font-bold mt-auto flex items-center gap-1 group-hover:-translate-x-1 transition" style="color: var(--c-exam);">شغّل التركيز ←</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =============== TAB 2: ARCHIVE =============== -->
+      <section id="tab-archive" class="tab-panel hidden space-y-4">
+        <div class="arc-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-af="all"      onclick="setArchiveFilter('all')"      class="af-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">الكل</button>
+              <button data-af="exam"     onclick="setArchiveFilter('exam')"     class="af-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">امتحانات</button>
+              <button data-af="lecture"  onclick="setArchiveFilter('lecture')"  class="af-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">محاضرات</button>
+              <button data-af="section"  onclick="setArchiveFilter('section')"  class="af-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">سكاشن وشيتات</button>
+              <button data-af="analysis" onclick="setArchiveFilter('analysis')" class="af-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition">التحليل الشامل</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="arcYear" onchange="renderArchive()" class="arc-input rounded-xl px-3 py-1.5 text-xs font-bold tabular">
+                <option value="all">كل السنين</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+                <option value="2021">2021</option>
+              </select>
+              <div class="flex rounded-xl overflow-hidden border text-xs font-bold" style="border-color: var(--line);">
+                <button id="vCardsBtn" onclick="setArcView('cards')" class="px-3 py-1.5 transition">بطاقات</button>
+                <button id="vTableBtn" onclick="setArcView('table')" class="px-3 py-1.5 transition">جدول</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 rounded-xl px-3 py-2 arc-input">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color: var(--brand);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="arcSearch" type="text" placeholder="ابحث برقم الملف، العنوان، الموضوع، أو السنة..." class="w-full bg-transparent outline-none text-sm" oninput="onArcSearch(this.value)"/>
+            <span id="arcCount" class="mono text-xs px-2 py-0.5 rounded chip-brand shrink-0 tabular">8 ملف</span>
+          </div>
+        </div>
+
+        <div id="arcContainer"></div>
+      </section>
+
+      <!-- =============== TAB 3: ANALYTICS STUDIO =============== -->
+      <section id="tab-analytics" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 stagger">
+          <!-- Donut Tri-Link Coverage -->
+          <div class="lg:col-span-5 arc-card rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold">مثلث التغطية (أصل أسئلة الامتحانات)</h3>
+              <p class="text-xs mt-0.5" style="color: var(--ink-muted);">توزيع 142 سؤال عبر المصادر التلاتة</p>
+            </div>
+            <div id="donutBox" class="flex flex-col sm:flex-row items-center gap-5"></div>
+          </div>
+
+          <!-- Interactive Priority Quadrant -->
+          <div class="lg:col-span-7 arc-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold">مصفوفة الأولوية (التكرار × الوزن النسبي)</h3>
+                <p class="text-xs mt-0.5" style="color: var(--ink-muted);">اضغط على أي فقاعة موضوع لفتح أدلته الموثّقة</p>
+              </div>
+              <span class="chip-brand mono text-xs px-2 py-0.5 rounded">ROI MATRIX</span>
+            </div>
+            <div class="overflow-x-auto">
+              <svg id="quadrantSvg" viewBox="0 0 540 250" class="w-full min-w-[380px] h-auto"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 stagger">
+          <!-- Stacked Column Evolution -->
+          <div class="arc-card rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold">تطوّر بنية الامتحان (2021–2025)</h3>
+              <p class="text-xs mt-0.5" style="color: var(--ink-muted);">تحوّل واضح نحو التتبع والمسائل والـ MCQ</p>
+            </div>
+            <div id="evolCols" class="h-48 flex items-end justify-around gap-3 pt-4 border-b" style="border-color: var(--line);"></div>
+            <div class="flex flex-wrap gap-3 text-xs" style="color: var(--ink-muted);">
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded" style="background: var(--c-lecture);"></i>MCQ</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded" style="background: var(--ink-soft);"></i>نظري</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded" style="background: var(--c-section);"></i>تتبع ومسائل</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded" style="background: var(--c-both);"></i>تصميم</span>
+            </div>
+          </div>
+
+          <!-- Command Words -->
+          <div class="arc-card rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold">رادار صياغة الأسئلة (أفعال الامتحان)</h3>
+              <p class="text-xs mt-0.5" style="color: var(--ink-muted);">نسبة كل نمط تفكير يختبره واضع الامتحان</p>
+            </div>
+            <div id="cwBars" class="space-y-3.5"></div>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Comparison -->
+        <div class="arc-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold">مقارنة سنتين وجهاً لوجه</h3>
+              <p class="text-xs mt-0.5" style="color: var(--ink-muted);">راقب الفرق في الصعوبة ونسبة المنطقة الذهبية وتوزيع الدرجات</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <select id="cmpA" onchange="renderCompare()" class="arc-input rounded-xl px-3 py-1.5 font-bold tabular">
+                <option value="2025">2025</option><option value="2024" selected>2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option>
+              </select>
+              <span class="mono font-bold" style="color: var(--brand);">VS</span>
+              <select id="cmpB" onchange="renderCompare()" class="arc-input rounded-xl px-3 py-1.5 font-bold tabular">
+                <option value="2025" selected>2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option>
+              </select>
+            </div>
+          </div>
+          <div id="cmpGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- =============== TAB 4: TOPICS =============== -->
+      <section id="tab-topics" class="tab-panel hidden space-y-4">
+        <div class="arc-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold">ملفات الموضوعات وتطوّر السؤال عبر الزمن</h2>
+            <p class="text-xs mt-1" style="color: var(--ink-muted);">خط زمني يكشف إزاي نفس الفكرة بتتغيّر صياغتها + شارات الفخاخ المتكررة + صلاحية المنهج</p>
+          </div>
+          <span class="chip-brand mono text-xs px-2.5 py-1 rounded-full font-bold">TOPIC DOSSIERS · 6</span>
+        </div>
+        <div id="topicsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 stagger"></div>
+      </section>
+
+      <!-- =============== TAB 5: ADMIN OPS =============== -->
+      <section id="tab-admin" class="tab-panel hidden space-y-5">
+        <div class="arc-card rounded-2xl p-5 relative overflow-hidden" style="border-color: var(--line-strong);">
+          <div class="h-1 w-full absolute top-0 left-0 right-0" style="background: linear-gradient(90deg, var(--brand), var(--c-lecture), var(--c-both));"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="chip-brand mono text-xs px-2.5 py-0.5 rounded-full font-bold">/ADMIN · PRIVATE OPS</span>
+                <span class="chip-both text-xs px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1.5">
+                  <i class="w-1.5 h-1.5 rounded-full inline-block pulse-ring" style="background: var(--c-both); color: var(--c-both);"></i>
+                  بث مباشر لتفاعلاتك
+                </span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold">غرفة عمليات الأدمن — تحليلات الدفعة من غير تسجيل</h2>
+              <p class="text-xs" style="color: var(--ink-muted);">كل ضغطة أو بحث صفري أو بلاغ خطأ بتعمله دلوقتي بيتسجل هنا فوراً بهوية مجهولة.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition hover:brightness-110" style="background: var(--brand); color: var(--brand-ink);">تصدير CSV</button>
+              <button onclick="resetAdminLog()" class="px-3 py-2 rounded-xl text-xs font-bold border" style="background: var(--bg-surface-2); border-color: var(--line);">مسح السجل</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 stagger">
+          <div class="arc-card rounded-2xl p-4">
+            <p class="text-xs font-bold" style="color: var(--ink-muted);">زوار فريدين (مجهول)</p>
+            <p class="text-3xl font-extrabold tabular mt-1" style="color: var(--c-lecture);">318</p>
+            <p class="text-xs mt-1" style="color: var(--c-both);">▲ 74% زوار راجعين</p>
+          </div>
+          <div class="arc-card rounded-2xl p-4">
+            <p class="text-xs font-bold" style="color: var(--ink-muted);">أحداث مسجلة الآن</p>
+            <p id="admEventCount" class="text-3xl font-extrabold tabular mt-1" style="color: var(--brand);">0</p>
+            <p class="text-xs mt-1" style="color: var(--ink-soft);">Beacon · صفر تأخير</p>
+          </div>
+          <div class="arc-card rounded-2xl p-4">
+            <p class="text-xs font-bold" style="color: var(--ink-muted);">اكتمال التوثيق</p>
+            <p class="text-3xl font-extrabold tabular mt-1" style="color: var(--c-both);">92%</p>
+            <p class="text-xs mt-1" style="color: var(--ink-soft);">131 / 142 ربط ثلاثي</p>
+          </div>
+          <div class="arc-card rounded-2xl p-4">
+            <p class="text-xs font-bold" style="color: var(--ink-muted);">بلاغات الدفعة</p>
+            <p id="admRepCount" class="text-3xl font-extrabold tabular mt-1" style="color: var(--c-exam);">2</p>
+            <p class="text-xs mt-1" style="color: var(--ink-soft);">بدون تسجيل حساب</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="arc-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold">ذروة الدخول ليلة الامتحان</h3>
+              <span class="chip-exam text-xs px-2 py-0.5 rounded-full font-bold">ذروة: 11 م – 1 ص</span>
+            </div>
+            <div id="admHourly" class="h-44 flex items-end gap-1.5 pt-4 border-b" style="border-color: var(--line);"></div>
+            <div class="flex justify-between text-xs mono" style="color: var(--ink-soft);">
+              <span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>00:00</span><span>02:00</span>
+            </div>
+          </div>
+
+          <div class="arc-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold">الأكثر طلباً وتفاعلاً (مباشر)</h3>
+            <div id="admTop" class="space-y-3 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="arc-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold">كنز البحث + البحث الصفري (Zero-Results)</h3>
+            <div id="admSearch" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="arc-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold">بلاغات الأخطاء من الدفعة</h3>
+            <div id="admReports" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="arc-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold">شريط البث المباشر للأحداث (Telemetry Stream)</h3>
+            <span class="mono text-xs chip-muted px-2 py-0.5 rounded">anon_8f3a…e9</span>
+          </div>
+          <div id="admLog" class="divide-y text-xs max-h-60 overflow-y-auto" style="border-color: var(--line);"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 mt-6 border-t flex flex-wrap items-center justify-between gap-2 text-xs" style="border-color: var(--line); color: var(--ink-soft);">
+      <span>المَرصَد الأكاديمي — محاكي تصميمي ببيانات تجريبية · جاهز لربطه بملفك التحليلي الحقيقي</span>
+      <span class="mono">DUAL-THEME · RTL · LIVE TELEMETRY</span>
+    </footer>
+  </div>
+
+  <!-- ==================== SPLIT-SCREEN EVIDENCE VIEWER ==================== -->
+  <div id="evModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style="background: rgba(2, 6, 14, 0.72); backdrop-filter: blur(8px);" onclick="if(event.target===this) closeEv()">
+    <div class="modal-in rounded-t-2xl sm:rounded-2xl w-full max-w-6xl max-h-[92vh] overflow-hidden flex flex-col border" style="background: var(--bg-base); border-color: var(--line-strong); box-shadow: 0 30px 80px -20px rgba(0,0,0,0.8);">
+      <!-- Header -->
+      <div class="px-4 sm:px-5 py-3.5 border-b flex items-center justify-between gap-3 shrink-0" style="background: var(--bg-surface); border-color: var(--line);">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="evBadge" class="chip-both text-xs px-2.5 py-0.5 rounded-full font-bold">موثق ثلاثياً</span>
+            <h3 id="evTitle" class="text-sm sm:text-base font-extrabold truncate">العنوان</h3>
+          </div>
+          <p id="evMeta" class="mono text-xs mt-0.5 truncate" style="color: var(--ink-muted);">meta</p>
+        </div>
+        <button onclick="closeEv()" class="w-9 h-9 rounded-xl border text-sm font-bold transition hover:scale-105 shrink-0" style="background: var(--bg-surface-2); border-color: var(--line);">✕</button>
+      </div>
+
+      <!-- Mobile toggle -->
+      <div class="flex md:hidden border-b text-xs font-bold" style="background: var(--bg-surface-2); border-color: var(--line);">
+        <button id="mobD" onclick="setMobPane('d')" class="flex-1 py-2.5">التحليل والمصادر</button>
+        <button id="mobP" onclick="setMobPane('p')" class="flex-1 py-2.5">صفحة الـ PDF</button>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-12 min-h-0">
+        <!-- Right details -->
+        <div id="paneD" class="md:col-span-5 p-4 sm:p-5 space-y-4 overflow-y-auto border-l" style="border-color: var(--line);">
+          <div id="evBody" class="space-y-3 text-sm leading-relaxed"></div>
+
+          <div class="space-y-2 pt-3 border-t" style="border-color: var(--line);">
+            <p class="text-xs font-extrabold" style="color: var(--brand);">التوثيق الثلاثي (اضغط للقفز للصفحة ←)</p>
+            <div id="evCites" class="flex flex-col gap-2"></div>
+          </div>
+
+          <div id="evTrap" class="hidden rounded-xl p-3.5 text-xs space-y-1 chip-exam"></div>
+
+          <div class="pt-3 border-t space-y-2" style="border-color: var(--line);">
+            <button onclick="document.getElementById('repForm').classList.toggle('hidden')" class="px-3 py-2 rounded-xl border text-xs font-bold transition hover:scale-[1.02]" style="background: var(--bg-surface); border-color: var(--line);">🚩 بلّغ عن خطأ أو رابط (بدون تسجيل)</button>
+            <div id="repForm" class="hidden space-y-2 modal-in">
+              <textarea id="repNote" rows="2" class="arc-input w-full rounded-xl p-2.5 text-xs" placeholder="اكتب ملاحظتك بسرعة..."></textarea>
+              <button onclick="sendReport()" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold" style="background: var(--brand); color: var(--brand-ink);">إرسال لغرفة الأدمن</button>
+            </div>
+            <p id="repDone" class="hidden text-xs font-bold" style="color: var(--c-both);">✓ وصل البلاغ فوراً لتبويب غرفة عمليات الأدمن!</p>
+          </div>
+        </div>
+
+        <!-- Left PDF Viewer -->
+        <div id="paneP" class="hidden md:flex md:col-span-7 flex-col p-4 sm:p-5 gap-3 overflow-y-auto" style="background: var(--bg-deep);">
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border text-xs" style="background: var(--bg-surface); border-color: var(--line);">
+            <span id="pdfName" class="font-bold truncate">filename.pdf</span>
+            <span id="pdfPage" class="chip-brand mono px-2 py-0.5 rounded font-bold shrink-0">PAGE 1</span>
+          </div>
+          <div id="pdfSheet" class="paper-doc rounded-2xl p-5 sm:p-7 space-y-5 flex-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COMMAND PALETTE ==================== -->
+  <div id="cmdModal" class="hidden fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-3" style="background: rgba(2, 6, 14, 0.72); backdrop-filter: blur(8px);" onclick="if(event.target===this) closeCmd()">
+    <div class="modal-in rounded-2xl w-full max-w-xl overflow-hidden border" style="background: var(--bg-surface); border-color: var(--line-strong); box-shadow: 0 30px 80px -20px rgba(0,0,0,0.85);">
+      <div class="flex items-center gap-2.5 px-4 py-3.5 border-b" style="border-color: var(--line);">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color: var(--brand);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmdInp" type="text" placeholder="ابحث عن محاضرة، سكشن، امتحان، موضوع..." class="w-full bg-transparent outline-none text-sm" style="color: var(--ink);" oninput="renderCmd(this.value)"/>
+        <button onclick="closeCmd()" class="mono text-xs px-2 py-0.5 rounded border" style="border-color: var(--line); color: var(--ink-soft);">ESC</button>
+      </div>
+      <div id="cmdList" class="max-h-80 overflow-y-auto divide-y text-sm" style="border-color: var(--line);"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-5 z-50 px-4 py-2.5 rounded-xl border text-xs font-extrabold shadow-2xl modal-in" style="background: var(--bg-surface-2); border-color: var(--line-strong); color: var(--ink);"></div>
+
+  <script>
+    // ==================== DATA ====================
+    const YEARS = [2021, 2022, 2023, 2024, 2025];
+
+    const ARCHIVE = [
+      { id: 'ex-2025', code: 'EXM-2025-T1', type: 'exam', year: 2025, term: 'الترم الأول · دور أول', title: 'امتحان نهاية الفصل الدراسي الأول 2025', sub: 'ورقة الأسئلة الأصلية + نموذج الإجابة الرسمي', pages: 6, qs: 14, hash: 'a91f…e82b', status: 'موثّق 100%', views: 184, dl: 129, summary: 'تركيز عالٍ على شجر AVL وحالات الحذف، وخوارزمية Dijkstra بجدول تتبع، وتطبيقات Hashing.', trap: 'السؤال الرابع طلب حذف عقدة داخلية من AVL وليس الإدراج فقط.' },
+      { id: 'ex-2024', code: 'EXM-2024-T1', type: 'exam', year: 2024, term: 'الترم الأول · دور أول', title: 'امتحان نهاية الفصل الدراسي الأول 2024', sub: 'ورقة الأسئلة + حل معتمد ومراجع', pages: 5, qs: 13, hash: 'c04b…12f4', status: 'موثّق 100%', views: 162, dl: 114, summary: 'زيادة واضحة في مسائل التتبع (Tracing) مقارنة بالأسئلة النظرية.', trap: 'ترتيب الأسّ في Postfix يميني الترابط (Right-Associative).' },
+      { id: 'ex-2023', code: 'EXM-2023-T1', type: 'exam', year: 2023, term: 'الترم الأول · دور أول', title: 'امتحان نهاية الفصل الدراسي الأول 2023', sub: 'نسخة مصحّحة من الأرشيف', pages: 4, qs: 12, hash: 'f73e…8b10', status: 'موثّق 100%', views: 98, dl: 67, summary: 'امتحان نظري نسبياً ركز على Big-O وMaster Theorem والأشجار الأساسية.', trap: 'يتضمن سؤالاً عن Threaded Trees خُفف من منهج 2025.' },
+      { id: 'lec-04', code: 'LEC-04-AVL', type: 'lecture', year: 2025, term: 'الأسبوع الرابع', title: 'محاضرة 4: الأشجار الثنائية وشجر AVL', sub: 'شرح الدوران LL / RR / LR / RL ومعامل التوازن', pages: 34, qs: 19, hash: 'b22a…9c0d', status: 'مربوطة بسكشن 3', views: 147, dl: 92, summary: 'الأعلى وزناً في تاريخ المادة بمتوسط 17 درجة في كل امتحان.', trap: 'تحديث Balance Factor يتم صعوداً من الأسفل للأعلى.' },
+      { id: 'lec-07', code: 'LEC-07-GRF', type: 'lecture', year: 2025, term: 'الأسبوع السابع', title: 'محاضرة 7: الرسوم البيانية و Dijkstra', sub: 'BFS · DFS · أقصر مسار والشروط الجشعة', pages: 41, qs: 16, hash: 'e51d…4a71', status: 'مربوطة بسكشن 6', views: 138, dl: 85, summary: 'ركيزة أساسية كل ترم مع سؤال جدول تتبع يتكرر باستمرار.', trap: 'Dijkstra تفشل عند وجود أوزان سالبة.' },
+      { id: 'sec-03', code: 'SEC-03-SOL', type: 'section', year: 2025, term: 'شيت 3 محلول', title: 'سكشن 3: مسائل AVL و Heap (حلول المعيد)', sub: '12 مسألة محلولة مطابقة لأفكار الامتحان', pages: 18, qs: 14, hash: 'd88c…2e6a', status: 'عائد مرتفع', views: 171, dl: 121, summary: 'المسائل 5 و8 و11 تطابقت أفكارها مع امتحانات 2022 و2024 و2025.', trap: 'Build-Heap يبدأ من (n/2)−1 وزمنه O(n).' },
+      { id: 'sec-05', code: 'SEC-05-HSH', type: 'section', year: 2025, term: 'شيت 5 محلول', title: 'سكشن 5: تطبيقات Hash وحل التصادم', sub: 'Linear / Quadratic / Double Hashing', pages: 15, qs: 11, hash: '7f19…5c33', status: 'عائد مرتفع', views: 119, dl: 88, summary: '70% من أفكار الـ Hashing في الامتحانات مصدرها المباشر هذا السكشن.', trap: 'فرّق بين Empty و Deleted أثناء البحث في الجدول.' },
+      { id: 'an-01', code: 'ANL-MASTER', type: 'analysis', year: 2025, term: 'الطبقة التحليلية', title: 'الملف التحليلي الشامل (2021–2025)', sub: 'الربط الثلاثي + أوزان الفصول + خريطة الفخاخ', pages: 22, qs: 142, hash: '991c…0b8e', status: 'المصدر الرئيسي', views: 205, dl: 144, summary: 'المرجع الرئيسي الذي يوحّد الامتحانات والمحاضرات والسكاشن في خريطة واحدة.', trap: 'تم وسم الأسئلة القديمة الملغاة للمصداقية الأرشيفية.' }
+    ];
+
+    const HM = {
+      lectures: [
+        { label: 'محاضرة 1–2: تحليل التعقيد Big-O', vals: [10, 12, 14, 10, 8], tid: 'complexity' },
+        { label: 'محاضرة 3: Stack / Queue / Linked List', vals: [12, 10, 8, 12, 10], tid: 'linear' },
+        { label: 'محاضرة 4–5: الأشجار و AVL', vals: [16, 18, 12, 20, 18], tid: 'avl' },
+        { label: 'محاضرة 6: Heap & Priority Queue', vals: [6, 8, 6, 10, 12], tid: 'heap' },
+        { label: 'محاضرة 7–8: Graphs & Dijkstra', vals: [14, 12, 10, 16, 18], tid: 'dijkstra' },
+        { label: 'محاضرة 9: Hash Tables', vals: [4, 10, 6, 8, 12], tid: 'hash' },
+        { label: 'محاضرة 10–11: Sorting & B-Trees', vals: [8, 0, 10, 4, 2], tid: 'sorting' }
+      ],
+      sections: [
+        { label: 'سكشن 1: مسائل Big-O & Recurrence', vals: [8, 10, 8, 8, 6], tid: 'complexity' },
+        { label: 'سكشن 2: Postfix & Linked Lists', vals: [10, 8, 6, 10, 8], tid: 'linear' },
+        { label: 'سكشن 3: مسائل دوران AVL & Heap', vals: [14, 16, 10, 18, 20], tid: 'avl' },
+        { label: 'سكشن 4: DFS / BFS Tracing', vals: [6, 6, 8, 6, 8], tid: 'dijkstra' },
+        { label: 'سكشن 5: جداول Hash والتصادم', vals: [4, 10, 6, 10, 12], tid: 'hash' },
+        { label: 'سكشن 6: تطبيقات Dijkstra', vals: [12, 10, 6, 14, 14], tid: 'dijkstra' }
+      ],
+      topics: [
+        { label: 'الأشجار المتزنة (AVL Trees)', vals: [16, 18, 12, 20, 18], tid: 'avl' },
+        { label: 'أقصر مسار (Dijkstra)', vals: [14, 12, 10, 16, 18], tid: 'dijkstra' },
+        { label: 'التجزئة وحل التصادم (Hashing)', vals: [4, 10, 6, 8, 12], tid: 'hash' },
+        { label: 'التعقيد الزمني (Big-O)', vals: [10, 12, 14, 10, 8], tid: 'complexity' },
+        { label: 'الأكوام (Heapify & Sort)', vals: [6, 8, 6, 10, 12], tid: 'heap' },
+        { label: 'B-Trees والفرز (غائب نسبياً)', vals: [8, 0, 10, 4, 2], tid: 'sorting' }
+      ]
+    };
+
+    const TOPICS = [
+      { id: 'avl', title: 'الأشجار المتزنة (AVL Trees)', weight: '20%', freq: '5/5', cov: 'both', valid: 'ساري في المنهج الحالي', prereq: 'محاضرة 3 (BST)', trap: 'الحذف في AVL قد يسبب أكثر من دوران صعوداً نحو الجذر.', tl: [{ y: 2021, t: 'إدراج وتحديد نوع الدوران (LL/RR).' }, { y: 2023, t: 'مقارنة الارتفاع الأسوأ نظرياً.' }, { y: 2025, t: 'إدراج + حذف + Balance Factor.' }] },
+      { id: 'dijkstra', title: 'خوارزمية Dijkstra وأقصر مسار', weight: '18%', freq: '5/5', cov: 'both', valid: 'ساري في المنهج الحالي', prereq: 'محاضرة 6 (Min-Heap)', trap: 'تفشل الخوارزمية مع الأوزان السالبة — تكررت كسؤال "علّل".', tl: [{ y: 2022, t: 'جدول تتبع على 6 عقد.' }, { y: 2024, t: 'تتبع + تحليل التعقيد بـ Heap.' }, { y: 2025, t: 'سؤال علّل + مسألة كاملة.' }] },
+      { id: 'hash', title: 'جداول التجزئة (Hashing)', weight: '12%', freq: '5/5', cov: 'section', valid: 'ساري في المنهج الحالي', prereq: 'محاضرة 2 (المصفوفات)', trap: 'فرّق بين الخانة الفارغة Empty والخانة المحذوفة Deleted.', tl: [{ y: 2022, t: 'Linear Probing و Load Factor.' }, { y: 2024, t: 'Quadratic vs Double Hashing.' }, { y: 2025, t: 'تتبع مع حذف وإعادة إدراج.' }] },
+      { id: 'complexity', title: 'التعقيد الزمني (Big-O)', weight: '11%', freq: '5/5', cov: 'lecture', valid: 'ساري في المنهج الحالي', prereq: 'الرياضيات المتقطعة', trap: 'الحلقات المتضاعفة (i *= 2) تعقيدها O(log n).', tl: [{ y: 2021, t: 'Master Theorem لـ 3 علاقات.' }, { y: 2023, t: 'تحليل كود حلقات متداخلة.' }, { y: 2025, t: 'مقارنة سريعة MCQ.' }] },
+      { id: 'heap', title: 'الأكوام (Max/Min Heap)', weight: '10%', freq: '5/5', cov: 'both', valid: 'ساري في المنهج الحالي', prereq: 'محاضرة 4 (تمثيل الأشجار)', trap: 'تعقيد Build-Heap هو O(n) وليس O(n log n).', tl: [{ y: 2022, t: 'تحويل مصفوفة إلى Max-Heap.' }, { y: 2024, t: 'حذف الجذر مرتين.' }, { y: 2025, t: 'توظيف Heap داخل Dijkstra.' }] },
+      { id: 'sorting', title: 'B-Trees والفرز المتقدم', weight: '5%', freq: '4/5', cov: 'lecture', valid: 'رادار الغائب العائد', prereq: 'الأشجار العامة', trap: 'تراجع وزنه في 2025 لكنه موجود في المنهج كمرشح للمراجعة.', tl: [{ y: 2021, t: 'B-Tree من الرتبة 3.' }, { y: 2023, t: 'Quick Sort أسوأ حالة.' }, { y: 2025, t: 'سؤال MCQ (درجتان).' }] }
+    ];
+
+    const YSTATS = {
+      2021: { marks: 70, q: 11, diff: 'متوسط', top: 'AVL Trees', both: 36, mcq: 10, theory: 35, trace: 40, design: 15 },
+      2022: { marks: 70, q: 12, diff: 'متوسط-مرتفع', top: 'AVL + Hashing', both: 40, mcq: 15, theory: 25, trace: 42, design: 18 },
+      2023: { marks: 70, q: 12, diff: 'نظري أكثر', top: 'Big-O & Trees', both: 32, mcq: 18, theory: 38, trace: 32, design: 12 },
+      2024: { marks: 80, q: 13, diff: 'تطبيقي', top: 'AVL & Dijkstra', both: 44, mcq: 22, theory: 18, trace: 44, design: 16 },
+      2025: { marks: 80, q: 14, diff: 'تطبيقي عالي', top: 'Dijkstra & AVL', both: 50, mcq: 25, theory: 15, trace: 45, design: 15 }
+    };
+
+    const CRAM = [
+      { id: 'avl', t: 'AVL Trees: إدراج وحذف ودوران', w: '20%', ref: 'محاضرة 4 ص17 + سكشن 3 م5' },
+      { id: 'dijkstra', t: 'Dijkstra: جدول التتبع والأوزان السالبة', w: '18%', ref: 'محاضرة 7 ص29 + سكشن 6 م2' },
+      { id: 'hash', t: 'Hashing: حل التصادم وحالة Deleted', w: '12%', ref: 'محاضرة 9 ص11 + سكشن 5 م4' },
+      { id: 'complexity', t: 'Big-O و Master Theorem السريع', w: '11%', ref: 'محاضرة 1 ص8 + سكشن 1 م3' }
+    ];
+
+    // ==================== STATE ====================
+    let tab = 'overview';
+    let hmMode = 'lectures';
+    let arcFilter = 'all';
+    let arcView = 'cards';
+    let nightOn = false;
+    let evCtx = null;
+    let cramState = {};
+    try { cramState = JSON.parse(localStorage.getItem('obs_cram') || '{}'); } catch (e) {}
+
+    let hits = {};
+    ARCHIVE.forEach(a => hits[a.id] = a.views);
+
+    let events = [
+      { t: 'قبل دقيقتين', a: 'فتح PDF', target: 'امتحان 2025 (ص3)', k: 'view' },
+      { t: 'قبل 4 دقائق', a: 'خريطة حرارة', target: 'محاضرة 4 × 2024', k: 'hm' },
+      { t: 'قبل 7 دقائق', a: 'تحميل شيت', target: 'سكشن 3: AVL و Heap', k: 'dl' }
+    ];
+    let searches = [
+      { q: 'AVL delete', c: 42, r: 5 },
+      { q: 'Dijkstra', c: 37, r: 6 },
+      { q: 'سكشن 5', c: 29, r: 3 },
+      { q: 'B-Tree مثال محلول', c: 14, r: 0 },
+      { q: 'ورقة القوانين', c: 11, r: 0 }
+    ];
+    let reports = [
+      { target: 'امتحان 2024 · س4 · ص3', note: 'رقم الصفحة المربوط بمحاضرة 3 هو 21 مش 19.', status: 'جديد' },
+      { target: 'سكشن 5 · مسألة 4', note: 'يُفضّل توضيح خطوة التعديل الأخيرة في الجدول.', status: 'مراجعة' }
+    ];
+
+    function track(a, target, k = 'view') {
+      const now = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      events.unshift({ t: now, a, target, k });
+      if (events.length > 40) events.pop();
+      document.getElementById('liveBadge').textContent = events.length;
+      if (tab === 'admin') renderAdmin();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // ==================== THEME SWITCH ====================
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'navy' ? 'ivory' : 'navy';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeIcon').textContent = next === 'navy' ? '📜' : '🌙';
+      document.getElementById('themeLabel').textContent = next === 'navy' ? 'أرشيفي عاجي' : 'كحلي تحليلي';
+      renderHm();
+      if (tab === 'analytics') renderAnalytics();
+      toast(next === 'ivory' ? '📜 تم التحويل لثيم الورق العاجي الأرشيفي' : '🌙 تم التحويل لثيم الكحلي والذهبي التحليلي');
+    }
+
+    // ==================== ANIMATED COUNTERS ====================
+    function animateCounters() {
+      document.querySelectorAll('.counter').forEach(el => {
+        const target = parseInt(el.dataset.target, 10);
+        const start = performance.now();
+        const dur = 850;
+        function step(now) {
+          const p = Math.min((now - start) / dur, 1);
+          const ease = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * ease);
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    // ==================== TABS ====================
+    function switchTab(t) {
+      tab = t;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + t).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      if (t === 'archive') renderArchive();
+      if (t === 'analytics') renderAnalytics();
+      if (t === 'topics') renderTopics();
+      if (t === 'admin') renderAdmin();
+      if (t !== 'admin') track('تصفح قسم', t, 'nav');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== EXAM NIGHT ====================
+    function toggleExamNight(force) {
+      nightOn = typeof force === 'boolean' ? force : !nightOn;
+      document.body.classList.toggle('exam-night', nightOn);
+      document.getElementById('examNightPanel').classList.toggle('hidden', !nightOn);
+      if (nightOn) {
+        renderCram();
+        track('تشغيل وضع', 'ليلة الامتحان (80/20)', 'mode');
+        toast('⚡ وضع ليلة الامتحان مفعّل');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function flipCram(id) {
+      cramState[id] = !cramState[id];
+      try { localStorage.setItem('obs_cram', JSON.stringify(cramState)); } catch (e) {}
+      renderCram();
+    }
+
+    function renderCram() {
+      const done = CRAM.filter(c => cramState[c.id]).length;
+      document.getElementById('cramPct').textContent = `${done}/${CRAM.length}`;
+      document.getElementById('cramRing').style.strokeDashoffset = 88 - (88 * done / CRAM.length);
+      document.getElementById('cramGrid').innerHTML = CRAM.map(c => `
+        <div class="rounded-xl p-3.5 border flex items-start gap-3 transition" style="background: var(--bg-deep); border-color: ${cramState[c.id] ? 'var(--c-both)' : 'var(--line)'};">
+          <input type="checkbox" ${cramState[c.id] ? 'checked' : ''} onchange="flipCram('${c.id}')" class="mt-1 w-4 h-4 cursor-pointer shrink-0" style="accent-color: var(--c-exam);"/>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <strong class="text-sm ${cramState[c.id] ? 'line-through opacity-55' : ''}">${c.t}</strong>
+              <span class="chip-exam mono text-xs px-2 py-0.5 rounded-full font-bold">${c.w}</span>
+            </div>
+            <p class="text-xs mt-1" style="color: var(--ink-muted);">${c.ref}</p>
+            <button onclick="openTopic('${c.id}')" class="text-xs font-bold mt-1.5 hover:underline" style="color: var(--brand);">افتح الأدلة والصفحات ←</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== HEATMAP WITH CROSSHAIR ====================
+    function setHmMode(m) {
+      hmMode = m;
+      document.querySelectorAll('.hm-tab').forEach(b => {
+        const active = b.dataset.hm === m;
+        b.style.background = active ? 'var(--brand)' : 'transparent';
+        b.style.color = active ? 'var(--brand-ink)' : 'var(--ink-muted)';
+      });
+      renderHm();
+      track('خريطة حرارة', m === 'lectures' ? 'المحاضرات' : m === 'sections' ? 'السكاشن' : 'الموضوعات', 'hm');
+    }
+
+    function cellStyle(v, isSec) {
+      if (v === 0) return 'background: var(--bg-surface-2); color: var(--ink-soft);';
+      if (v <= 5)  return isSec ? 'background: color-mix(in srgb, var(--c-section) 24%, var(--bg-surface)); color: var(--ink);' : 'background: color-mix(in srgb, var(--c-lecture) 26%, var(--bg-surface)); color: var(--ink);';
+      if (v <= 10) return isSec ? 'background: color-mix(in srgb, var(--c-section) 48%, var(--bg-surface)); color: var(--ink);' : 'background: color-mix(in srgb, var(--c-lecture) 50%, var(--bg-surface)); color: var(--ink);';
+      if (v <= 16) return 'background: color-mix(in srgb, var(--brand) 82%, var(--bg-surface)); color: var(--brand-ink);';
+      return 'background: var(--c-exam); color: #fff;';
+    }
+
+    function renderHm() {
+      const isSec = hmMode === 'sections';
+      document.getElementById('hmHead').innerHTML = `<tr>
+        <th class="text-right px-3 py-1.5 font-bold" style="color: var(--ink-muted);">المصدر / الموضوع</th>
+        ${YEARS.map((y, c) => `<th data-col="${c}" class="hm-col-hd px-2 py-1.5 text-center mono font-extrabold transition" style="color: var(--ink-muted);">${y}</th>`).join('')}
+        <th class="px-2 py-1.5 text-center font-bold" style="color: var(--ink-muted);">المجموع</th>
+      </tr>`;
+      document.getElementById('hmBody').innerHTML = HM[hmMode].map((row, r) => {
+        const sum = row.vals.reduce((a, b) => a + b, 0);
+        return `<tr>
+          <td data-row="${r}" class="hm-row-hd px-3 py-2.5 rounded-xl font-bold whitespace-nowrap transition" style="background: var(--bg-surface-2);">${row.label}</td>
+          ${row.vals.map((v, c) => `
+            <td class="p-0">
+              <button
+                onmouseenter="hmHover(${r}, ${c}, '${row.label.replace(/'/g,'')}', ${YEARS[c]}, ${v})"
+                onmouseleave="hmLeave()"
+                onclick="openCell('${row.label.replace(/'/g,'')}', ${YEARS[c]}, ${v}, '${row.tid}')"
+                class="hm-cell w-full py-2.5 px-2 rounded-xl mono font-extrabold text-sm tabular"
+                style="${cellStyle(v, isSec)}">
+                ${v === 0 ? '·' : v}
+              </button>
+            </td>
+          `).join('')}
+          <td class="px-2.5 py-2.5 rounded-xl text-center mono font-extrabold tabular" style="background: var(--bg-deep); color: var(--brand);">${sum}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function hmHover(r, c, lbl, yr, val) {
+      document.querySelectorAll('.hm-row-hd').forEach(el => el.classList.toggle('hm-row-hl', +el.dataset.row === r));
+      document.querySelectorAll('.hm-col-hd').forEach(el => el.classList.toggle('hm-col-hl', +el.dataset.col === c));
+      document.getElementById('hmReadout').textContent = `${yr} · ${val} درجة — ${lbl}`;
+    }
+    function hmLeave() {
+      document.querySelectorAll('.hm-row-hd').forEach(el => el.classList.remove('hm-row-hl'));
+      document.querySelectorAll('.hm-col-hd').forEach(el => el.classList.remove('hm-col-hl'));
+      document.getElementById('hmReadout').textContent = 'مرّر على أي خلية للمعاينة السريعة';
+    }
+
+    // ==================== SEARCH ====================
+    function recordQ(q, res) {
+      q = q.trim();
+      if (!q) return;
+      const ex = searches.find(s => s.q.toLowerCase() === q.toLowerCase());
+      if (ex) { ex.c++; ex.r = res; } else searches.unshift({ q, c: 1, r: res });
+      track(res === 0 ? 'بحث صفري (0)' : 'بحث', q, res === 0 ? 'zero' : 'search');
+    }
+    function runHeroSearch() {
+      const q = document.getElementById('heroSearch').value.trim();
+      if (!q) return;
+      switchTab('archive');
+      document.getElementById('arcSearch').value = q;
+      const n = renderArchive();
+      recordQ(q, n);
+      if (n === 0) toast('⚠ اتسجّل في غرفة الأدمن كبحث صفري!');
+    }
+    function quickSearch(q) { document.getElementById('heroSearch').value = q; runHeroSearch(); }
+    let _db;
+    function onArcSearch(v) {
+      const n = renderArchive();
+      clearTimeout(_db);
+      if (v.trim().length >= 2) _db = setTimeout(() => recordQ(v, n), 750);
+    }
+
+    // ==================== ARCHIVE ====================
+    function badge(type) {
+      return {
+        exam:     { lbl: 'امتحان',     cls: 'chip-exam',    spine: 'spine-exam' },
+        lecture:  { lbl: 'محاضرة',     cls: 'chip-lecture', spine: 'spine-lecture' },
+        section:  { lbl: 'سكشن/شيت',  cls: 'chip-section', spine: 'spine-section' },
+        analysis: { lbl: 'تحليل شامل', cls: 'chip-both',    spine: 'spine-analysis' }
+      }[type];
+    }
+
+    function setArchiveFilter(f) {
+      arcFilter = f;
+      document.querySelectorAll('.af-btn').forEach(b => {
+        const on = b.dataset.af === f;
+        b.style.background = on ? 'var(--brand)' : 'var(--bg-surface-2)';
+        b.style.color = on ? 'var(--brand-ink)' : 'var(--ink-muted)';
+        b.style.borderColor = on ? 'var(--brand)' : 'var(--line)';
+      });
+      renderArchive();
+    }
+
+    function setArcView(v) {
+      arcView = v;
+      document.getElementById('vCardsBtn').style.background = v === 'cards' ? 'var(--brand)' : 'var(--bg-surface-2)';
+      document.getElementById('vCardsBtn').style.color = v === 'cards' ? 'var(--brand-ink)' : 'var(--ink-muted)';
+      document.getElementById('vTableBtn').style.background = v === 'table' ? 'var(--brand)' : 'var(--bg-surface-2)';
+      document.getElementById('vTableBtn').style.color = v === 'table' ? 'var(--brand-ink)' : 'var(--ink-muted)';
+      renderArchive();
+    }
+
+    function renderArchive() {
+      const q = (document.getElementById('arcSearch').value || '').trim().toLowerCase();
+      const yr = document.getElementById('arcYear').value;
+      const list = ARCHIVE.filter(a => {
+        if (arcFilter !== 'all' && a.type !== arcFilter) return false;
+        if (yr !== 'all' && String(a.year) !== yr) return false;
+        if (q && !`${a.title} ${a.sub} ${a.code} ${a.term} ${a.summary} ${a.year}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('arcCount').textContent = `${list.length} ملف`;
+      const box = document.getElementById('arcContainer');
+
+      if (!list.length) {
+        box.innerHTML = `<div class="arc-card rounded-2xl p-10 text-center space-y-2">
+          <p class="text-base font-extrabold">مفيش ملفات مطابقة للبحث "${q}"</p>
+          <p class="text-xs" style="color: var(--ink-muted);">سجّلناه تلقائياً في تبويب «غرفة عمليات الأدمن → البحث الصفري» عشان تعرف إيه الناقص في الأرشيف!</p>
+        </div>`;
+        return 0;
+      }
+
+      if (arcView === 'cards') {
+        box.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 stagger">
+          ${list.map(a => {
+            const b = badge(a.type);
+            return `<button onclick="openItem('${a.id}')" class="text-right arc-card arc-card-hover rounded-2xl overflow-hidden flex group">
+              <div class="w-1.5 shrink-0 ${b.spine}"></div>
+              <div class="p-4 flex-1 flex flex-col gap-3 min-w-0">
+                <div class="flex items-center justify-between gap-2 w-full">
+                  <span class="${b.cls} text-xs px-2 py-0.5 rounded-full font-bold">${b.lbl}</span>
+                  <span class="mono text-xs" style="color: var(--ink-soft);">${a.code}</span>
+                </div>
+                <div>
+                  <h4 class="text-sm font-extrabold leading-snug group-hover:underline">${a.title}</h4>
+                  <p class="text-xs mt-1" style="color: var(--ink-muted);">${a.sub}</p>
+                </div>
+                <div class="mt-auto pt-3 border-t flex items-center justify-between text-xs" style="border-color: var(--line);">
+                  <span class="chip-both px-2 py-0.5 rounded font-bold">${a.status}</span>
+                  <span class="mono tabular" style="color: var(--ink-soft);">${a.pages}p · ${hits[a.id]}👁</span>
+                </div>
+              </div>
+            </button>`;
+          }).join('')}
+        </div>`;
+      } else {
+        box.innerHTML = `<div class="arc-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[700px] text-xs">
+              <thead style="background: var(--bg-deep); color: var(--ink-muted);">
+                <tr>
+                  <th class="text-right px-4 py-3 font-bold">الرمز</th>
+                  <th class="text-right px-4 py-3 font-bold">النوع</th>
+                  <th class="text-right px-4 py-3 font-bold">العنوان</th>
+                  <th class="text-center px-4 py-3 font-bold">السنة</th>
+                  <th class="text-center px-4 py-3 font-bold">المشاهدات</th>
+                  <th class="text-right px-4 py-3 font-bold">الحالة</th>
+                  <th class="text-left px-4 py-3 font-bold">معاينة</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--line);">
+                ${list.map(a => {
+                  const b = badge(a.type);
+                  return `<tr class="hover:bg-[var(--bg-surface-2)] transition">
+                    <td class="px-4 py-3 mono" style="color: var(--brand);">${a.code}</td>
+                    <td class="px-4 py-3"><span class="${b.cls} px-2 py-0.5 rounded-full font-bold">${b.lbl}</span></td>
+                    <td class="px-4 py-3 font-bold">${a.title}</td>
+                    <td class="px-4 py-3 text-center mono tabular">${a.year}</td>
+                    <td class="px-4 py-3 text-center mono tabular">${hits[a.id]}</td>
+                    <td class="px-4 py-3"><span class="chip-both px-2 py-0.5 rounded font-bold">${a.status}</span></td>
+                    <td class="px-4 py-3 text-left"><button onclick="openItem('${a.id}')" class="font-bold hover:underline" style="color: var(--c-lecture);">افتح ←</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+      }
+      return list.length;
+    }
+
+    // ==================== ANALYTICS STUDIO ====================
+    function renderAnalytics() {
+      // Animated SVG Donut
+      const segs = [
+        { lbl: 'محاضرة + سكشن (ذهبي)', pct: 46, c: 'var(--c-both)', n: '65 سؤال' },
+        { lbl: 'محاضرة فقط', pct: 25, c: 'var(--c-lecture)', n: '36 سؤال' },
+        { lbl: 'سكشن فقط', pct: 23, c: 'var(--c-section)', n: '32 سؤال' },
+        { lbl: 'استنتاجي / خارجي', pct: 6, c: 'var(--ink-soft)', n: '9 أسئلة' }
+      ];
+      const circ = 2 * Math.PI * 52;
+      let acc = 0;
+      const circles = segs.map(s => {
+        const len = circ * (s.pct / 100);
+        const off = -acc;
+        acc += len;
+        return `<circle cx="70" cy="70" r="52" fill="none" stroke="${s.c}" stroke-width="18" stroke-dasharray="${len - 3} ${circ}" stroke-dashoffset="${off}" transform="rotate(-90 70 70)" style="transition: all 0.5s ease;"/>`;
+      }).join('');
+      document.getElementById('donutBox').innerHTML = `
+        <svg width="144" height="144" viewBox="0 0 140 140" class="shrink-0">
+          ${circles}
+          <text x="70" y="67" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)" class="tabular">142</text>
+          <text x="70" y="84" text-anchor="middle" font-size="11" fill="var(--ink-muted)">سؤال موثّق</text>
+        </svg>
+        <div class="space-y-2.5 flex-1 w-full text-xs">
+          ${segs.map(s => `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl" style="background: var(--bg-deep);">
+              <span class="flex items-center gap-2 font-bold"><i class="w-3 h-3 rounded-full shrink-0" style="background: ${s.c};"></i>${s.lbl}</span>
+              <span class="mono font-extrabold tabular">${s.pct}%</span>
+            </div>
+          `).join('')}
+        </div>`;
+
+      // Priority Quadrant SVG
+      const pts = [
+        { id: 'avl', lbl: 'AVL', x: 445, y: 46, r: 22, c: 'var(--c-exam)' },
+        { id: 'dijkstra', lbl: 'Dijkstra', x: 398, y: 74, r: 19, c: 'var(--c-both)' },
+        { id: 'hash', lbl: 'Hashing', x: 342, y: 124, r: 15, c: 'var(--c-section)' },
+        { id: 'complexity', lbl: 'Big-O', x: 292, y: 136, r: 14, c: 'var(--c-lecture)' },
+        { id: 'heap', lbl: 'Heap', x: 245, y: 152, r: 13, c: 'var(--c-both)' },
+        { id: 'sorting', lbl: 'B-Tree', x: 142, y: 192, r: 11, c: 'var(--ink-soft)' }
+      ];
+      document.getElementById('quadrantSvg').innerHTML = `
+        <rect x="48" y="16" width="470" height="202" rx="12" fill="var(--bg-deep)" stroke="var(--line)"/>
+        <rect x="283" y="16" width="235" height="101" rx="0" fill="var(--c-both-bg)"/>
+        <line x1="283" y1="16" x2="283" y2="218" stroke="var(--line)" stroke-dasharray="5 5"/>
+        <line x1="48" y1="117" x2="518" y2="117" stroke="var(--line)" stroke-dasharray="5 5"/>
+        <text x="506" y="34" text-anchor="end" font-size="12" fill="var(--c-both)" font-weight="700">★ أولوية قصوى (ذاكر أولاً)</text>
+        <text x="62" y="206" text-anchor="start" font-size="12" fill="var(--ink-soft)">منخفض الظهور</text>
+        <text x="283" y="240" text-anchor="middle" font-size="12" fill="var(--ink-muted)">معدل التكرار عبر السنين ←</text>
+        <text x="20" y="120" text-anchor="middle" font-size="12" fill="var(--ink-muted)" transform="rotate(-90 20 120)">الوزن النسبي %</text>
+        ${pts.map(p => `
+          <g style="cursor:pointer" onclick="openTopic('${p.id}')">
+            <circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${p.c}" fill-opacity="0.28" stroke="${p.c}" stroke-width="2.5"/>
+            <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${p.c}"/>
+            <text x="${p.x}" y="${p.y - p.r - 6}" text-anchor="middle" font-size="12" fill="var(--ink)" font-weight="800">${p.lbl}</text>
+          </g>
+        `).join('')}
+      `;
+
+      // Stacked columns
+      document.getElementById('evolCols').innerHTML = YEARS.map((y, idx) => {
+        const s = YSTATS[y];
+        return `<div class="flex flex-col items-center gap-2 h-full justify-end flex-1 max-w-[68px]">
+          <div class="w-full h-[145px] rounded-xl overflow-hidden flex flex-col justify-end col-grow border" style="border-color: var(--line); animation-delay:${idx * 0.08}s;">
+            <div style="height:${s.design}%; background: var(--c-both);" title="تصميم ${s.design}%"></div>
+            <div style="height:${s.trace}%; background: var(--c-section);" title="تتبع ${s.trace}%"></div>
+            <div style="height:${s.theory}%; background: var(--ink-soft);" title="نظري ${s.theory}%"></div>
+            <div style="height:${s.mcq}%; background: var(--c-lecture);" title="MCQ ${s.mcq}%"></div>
+          </div>
+          <span class="mono text-xs font-extrabold tabular" style="color: var(--brand);">${y}</span>
+        </div>`;
+      }).join('');
+
+      // Command words
+      const cw = [
+        { w: 'تتبّع / احسب (Trace)', p: 41, c: 'var(--c-section)' },
+        { w: 'قارن / فرّق', p: 21, c: 'var(--c-lecture)' },
+        { w: 'صمّم / اكتب خوارزمية', p: 18, c: 'var(--c-both)' },
+        { w: 'علّل / أثبت', p: 12, c: 'var(--brand)' },
+        { w: 'اذكر / عرّف', p: 8, c: 'var(--ink-soft)' }
+      ];
+      document.getElementById('cwBars').innerHTML = cw.map(c => `
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between font-bold"><span>${c.w}</span><span class="mono tabular" style="color:${c.c};">${c.p}%</span></div>
+          <div class="h-3 rounded-full overflow-hidden" style="background: var(--bg-deep);">
+            <div class="h-full rounded-full bar-grow" style="width:${c.p * 2.1}%; background:${c.c};"></div>
+          </div>
+        </div>
+      `).join('');
+
+      renderCompare();
+    }
+
+    function renderCompare() {
+      const a = document.getElementById('cmpA').value;
+      const b = document.getElementById('cmpB').value;
+      document.getElementById('cmpGrid').innerHTML = [
+        { y: a, s: YSTATS[a], chip: 'chip-lecture', accent: 'var(--c-lecture)' },
+        { y: b, s: YSTATS[b], chip: 'chip-section', accent: 'var(--c-section)' }
+      ].map(x => `
+        <div class="rounded-2xl p-4 border space-y-3 relative overflow-hidden" style="background: var(--bg-deep); border-color: var(--line);">
+          <div class="h-1 w-full absolute top-0 left-0 right-0" style="background:${x.accent};"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-base font-extrabold tabular">امتحان ${x.y}</span>
+            <span class="${x.chip} text-xs px-2.5 py-0.5 rounded-full font-bold">${x.s.diff}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs tabular">
+            <div class="p-3 rounded-xl border" style="background: var(--bg-surface); border-color: var(--line);"><span style="color: var(--ink-soft);" class="block">الدرجة الكلية</span><strong class="text-lg font-extrabold">${x.s.marks}</strong></div>
+            <div class="p-3 rounded-xl border" style="background: var(--bg-surface); border-color: var(--line);"><span style="color: var(--ink-soft);" class="block">عدد الأسئلة</span><strong class="text-lg font-extrabold">${x.s.q}</strong></div>
+            <div class="p-3 rounded-xl border" style="background: var(--bg-surface); border-color: var(--line);"><span style="color: var(--ink-soft);" class="block">منطقة ذهبية</span><strong class="text-lg font-extrabold" style="color: var(--c-both);">${x.s.both}%</strong></div>
+            <div class="p-3 rounded-xl border" style="background: var(--bg-surface); border-color: var(--line);"><span style="color: var(--ink-soft);" class="block">أبرز موضوع</span><strong class="text-sm font-extrabold">${x.s.top}</strong></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== TOPICS ====================
+    function renderTopics() {
+      document.getElementById('topicsGrid').innerHTML = TOPICS.map(t => {
+        const chip = t.cov === 'both' ? 'chip-both' : t.cov === 'section' ? 'chip-section' : 'chip-lecture';
+        const lbl = t.cov === 'both' ? 'محاضرة + سكشن' : t.cov === 'section' ? 'تركيز سكشن' : 'تركيز محاضرة';
+        const bar = t.cov === 'both' ? 'var(--c-both)' : t.cov === 'section' ? 'var(--c-section)' : 'var(--c-lecture)';
+        return `<div class="arc-card arc-card-hover rounded-2xl p-5 space-y-3.5 relative overflow-hidden">
+          <div class="h-1 w-full absolute top-0 left-0 right-0" style="background:${bar};"></div>
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold">${t.title}</h3>
+              <p class="text-xs mt-0.5" style="color: var(--ink-muted);">متطلب سابق: ${t.prereq}</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="${chip} px-2.5 py-0.5 rounded-full font-bold">${lbl}</span>
+              <span class="chip-exam mono px-2 py-0.5 rounded-full font-extrabold tabular">${t.weight}</span>
+            </div>
+          </div>
+          <div class="space-y-2 border-r-2 pr-3 text-xs" style="border-color: var(--line-strong);">
+            ${t.tl.map(s => `<div><strong class="mono tabular" style="color: var(--brand);">${s.y}</strong> — ${s.t}</div>`).join('')}
+          </div>
+          <div class="chip-exam rounded-xl p-3 text-xs"><strong>⚠️ فخ متكرر:</strong> ${t.trap}</div>
+          <div class="flex items-center justify-between pt-2 border-t text-xs" style="border-color: var(--line);">
+            <span style="color: var(--ink-soft);">${t.valid} · ${t.freq} سنين</span>
+            <button onclick="openTopic('${t.id}')" class="font-extrabold hover:underline" style="color: var(--brand);">افتح التوثيق ←</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ==================== ADMIN OPS ====================
+    function renderAdmin() {
+      document.getElementById('admEventCount').textContent = events.length;
+      document.getElementById('admRepCount').textContent = reports.length;
+
+      const hrs = [14, 20, 30, 36, 44, 52, 48, 65, 82, 95, 100, 72];
+      document.getElementById('admHourly').innerHTML = hrs.map((h, i) => `
+        <div class="flex-1 h-full flex items-end">
+          <div class="w-full rounded-t-lg col-grow" style="height:${h}%; animation-delay:${i * 0.04}s; background:${i >= 8 && i <= 10 ? 'var(--c-exam)' : 'var(--c-lecture)'};"></div>
+        </div>
+      `).join('');
+
+      const top = [...ARCHIVE].sort((a, b) => (hits[b.id] || 0) - (hits[a.id] || 0)).slice(0, 5);
+      const mx = Math.max(...top.map(a => hits[a.id] || 1));
+      document.getElementById('admTop').innerHTML = top.map(a => {
+        const b = badge(a.type);
+        return `<div class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold truncate">${a.title}</span>
+            <span class="flex items-center gap-1.5 shrink-0"><span class="${b.cls} px-1.5 py-0.5 rounded">${b.lbl}</span><strong class="mono tabular">${hits[a.id]}</strong></span>
+          </div>
+          <div class="h-2 rounded-full overflow-hidden" style="background: var(--bg-deep);">
+            <div class="h-full rounded-full bar-grow" style="width:${(hits[a.id] / mx) * 100}%; background: var(--brand);"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('admSearch').innerHTML = searches.slice(0, 6).map(s => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl" style="background: var(--bg-deep);">
+          <span class="font-bold">${s.q}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="mono tabular" style="color: var(--ink-muted);">${s.c}x</span>
+            ${s.r === 0 ? '<span class="chip-exam px-2 py-0.5 rounded-full font-extrabold">بحث صفري!</span>' : `<span class="chip-both px-2 py-0.5 rounded-full font-bold">${s.r} نتيجة</span>`}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('admReports').innerHTML = reports.map(r => `
+        <div class="p-3 rounded-xl border space-y-1" style="background: var(--bg-deep); border-color: var(--line);">
+          <div class="flex items-center justify-between gap-2">
+            <strong class="truncate">${r.target}</strong>
+            <span class="chip-section px-2 py-0.5 rounded-full font-bold shrink-0">${r.status}</span>
+          </div>
+          <p style="color: var(--ink-muted);">${r.note}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('admLog').innerHTML = events.map(e => {
+        const cls = e.k === 'zero' || e.k === 'rep' ? 'chip-exam' : e.k === 'hm' ? 'chip-section' : e.k === 'dl' ? 'chip-both' : 'chip-lecture';
+        return `<div class="py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="${cls} px-2 py-0.5 rounded-full font-bold shrink-0">${e.a}</span>
+            <span class="font-bold truncate">${e.target}</span>
+          </div>
+          <span class="mono tabular shrink-0" style="color: var(--ink-soft);">${e.t}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function exportCSV() {
+      const csv = 'Time,Action,Target,Type\n' + events.map(e => `"${e.t}","${e.a}","${e.target}","${e.k}"`).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'archive-telemetry.csv';
+      a.click();
+      toast('✓ تم تصدير سجل الأحداث بصيغة CSV');
+    }
+
+    function resetAdminLog() {
+      events = events.slice(-2);
+      document.getElementById('liveBadge').textContent = events.length;
+      renderAdmin();
+      toast('تمت إعادة ضبط السجل التجريبي');
+    }
+
+    // ==================== EVIDENCE SPLIT-SCREEN ====================
+    function citesFor(tid, yr = 2025) {
+      if (tid === 'dijkstra') return {
+        exam:    { file: `امتحان الترم الأول ${yr}.pdf`, p: 4, lbl: `امتحان ${yr} · س4 · ص4`, cls: 'chip-exam', col: 'var(--c-exam)', h: `السؤال الرابع (${yr}) — 16 درجة`, txt: 'طبّق خوارزمية Dijkstra لإيجاد أقصر مسار من العقدة S مستخدماً جدول التتبع، وعلّل لماذا تفشل عند وجود وزن سالب.' },
+        lecture: { file: 'محاضرة 7 — Graphs & Dijkstra.pdf', p: 29, lbl: 'محاضرة 7 · ص29', cls: 'chip-lecture', col: 'var(--c-lecture)', h: 'شرط الاختيار الجشع (Greedy Choice)', txt: 'تعتمد الخوارزمية على أن إضافة حافة جديدة لا تقلل المسافة الكلية، وهو ما ينكسر فور وجود حافة سالبة.' },
+        section: { file: 'سكشن 6 — تطبيقات Dijkstra.pdf', p: 4, lbl: 'سكشن 6 · مسألة 2 · ص4', cls: 'chip-section', col: 'var(--c-section)', h: 'مسألة 2: نموذج جدول التتبع المعتمد', txt: 'صياغة الحل القياسية في جدول Distance / Previous تمنع أخطاء التحديث في الامتحان.' }
+      };
+      return {
+        exam:    { file: `امتحان الترم الأول ${yr}.pdf`, p: 3, lbl: `امتحان ${yr} · س3 · ص3`, cls: 'chip-exam', col: 'var(--c-exam)', h: `السؤال الثالث (${yr}) — 18 درجة`, txt: 'أدرج القيم [40, 20, 10, 25, 30, 50] في شجرة AVL فارغة، ثم احذف العنصر 20 مع رسم كل حالة دوران وحساب Balance Factor.' },
+        lecture: { file: 'محاضرة 4 — الأشجار المتزنة AVL.pdf', p: 17, lbl: 'محاضرة 4 · ص17', cls: 'chip-lecture', col: 'var(--c-lecture)', h: 'الدوران المزدوج (LR Rotation)', txt: 'عند معامل توازن +2 للأب و −1 للابن الأيسر ننفّذ دوراناً يسارياً على الابن ثم يمينياً على الأب.' },
+        section: { file: 'سكشن 3 — حلول مسائل AVL.pdf', p: 6, lbl: 'سكشن 3 · مسألة 5 · ص6', cls: 'chip-section', col: 'var(--c-section)', h: 'مسألة 5 (مطابقة لفكرة الامتحان)', txt: 'خطوات حذف عقدة داخلية وإعادة توازن المسار حتى الجذر — راجع الخطوة الثالثة بعناية.' }
+      };
+    }
+
+    function openEv(ctx) {
+      evCtx = ctx;
+      document.getElementById('evTitle').textContent = ctx.title;
+      document.getElementById('evMeta').textContent = ctx.meta;
+      document.getElementById('evBadge').textContent = ctx.badge;
+      document.getElementById('evBody').innerHTML = ctx.body;
+      document.getElementById('repForm').classList.add('hidden');
+      document.getElementById('repDone').classList.add('hidden');
+      document.getElementById('repNote').value = '';
+      const tr = document.getElementById('evTrap');
+      if (ctx.trap) { tr.innerHTML = `<strong>⚠️ فخ وملاحظة توثيقية:</strong> ${ctx.trap}`; tr.classList.remove('hidden'); }
+      else tr.classList.add('hidden');
+      document.getElementById('evCites').innerHTML = ['exam', 'lecture', 'section'].map(k => {
+        const c = ctx.cites[k];
+        return `<button onclick="pickCite('${k}')" class="text-right px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition hover:scale-[1.01] ${c.cls}">
+          <span>${c.lbl}</span><span class="mono">p.${c.p} ←</span>
+        </button>`;
+      }).join('');
+      pickCite(ctx.def || 'exam');
+      document.getElementById('evModal').classList.remove('hidden');
+      setMobPane('d');
+    }
+
+    function pickCite(k) {
+      const c = evCtx.cites[k];
+      document.getElementById('pdfName').textContent = c.file;
+      document.getElementById('pdfPage').textContent = `PAGE ${c.p}`;
+      document.getElementById('pdfSheet').innerHTML = `
+        <div class="flex items-center justify-between text-xs pb-3 border-b" style="border-color: var(--line); color: var(--ink-soft);">
+          <span>نسخة توثيقية موحّدة (محاكاة PDF)</span>
+          <span class="mono">ARC-REF · P.${c.p}</span>
+        </div>
+        <div class="space-y-2 opacity-35">
+          <div class="h-3 rounded w-1/2" style="background: var(--ink-soft);"></div>
+          <div class="h-2.5 rounded w-full" style="background: var(--ink-soft);"></div>
+          <div class="h-2.5 rounded w-4/5" style="background: var(--ink-soft);"></div>
+        </div>
+        <div class="hl-sweep rounded-xl p-5 space-y-2" style="background: color-mix(in srgb, ${c.col} 12%, transparent); border-right: 4px solid ${c.col};">
+          <span class="${c.cls} text-xs px-2.5 py-0.5 rounded-full font-bold">المقطع المقتبس والمربوط آلياً</span>
+          <h4 class="text-sm sm:text-base font-extrabold pt-1">${c.h}</h4>
+          <p class="text-sm leading-relaxed">${c.txt}</p>
+        </div>
+        <div class="space-y-2 opacity-25">
+          <div class="h-2.5 rounded w-full" style="background: var(--ink-soft);"></div>
+          <div class="h-2.5 rounded w-2/3" style="background: var(--ink-soft);"></div>
+          <div class="h-2.5 rounded w-3/4" style="background: var(--ink-soft);"></div>
+        </div>`;
+    }
+
+    function setMobPane(p) {
+      const d = document.getElementById('paneD'), pdf = document.getElementById('paneP');
+      const bd = document.getElementById('mobD'), bp = document.getElementById('mobP');
+      if (window.innerWidth >= 768) { d.classList.remove('hidden'); pdf.classList.remove('hidden'); pdf.classList.add('flex'); return; }
+      if (p === 'd') { d.classList.remove('hidden'); pdf.classList.add('hidden'); pdf.classList.remove('flex'); bd.style.color = 'var(--brand)'; bp.style.color = 'var(--ink-muted)'; }
+      else { d.classList.add('hidden'); pdf.classList.remove('hidden'); pdf.classList.add('flex'); bp.style.color = 'var(--brand)'; bd.style.color = 'var(--ink-muted)'; }
+    }
+    function closeEv() { document.getElementById('evModal').classList.add('hidden'); }
+    function sendReport() {
+      const n = document.getElementById('repNote').value.trim();
+      if (!n) return toast('اكتب ملاحظة قصيرة الأول');
+      reports.unshift({ target: evCtx.title, note: n, status: 'جديد' });
+      document.getElementById('repForm').classList.add('hidden');
+      document.getElementById('repDone').classList.remove('hidden');
+      track('بلاغ خطأ', evCtx.title, 'rep');
+      toast('✓ وصل البلاغ لغرفة عمليات الأدمن!');
+    }
+
+    function openItem(id) {
+      const a = ARCHIVE.find(x => x.id === id);
+      if (!a) return;
+      hits[id]++;
+      track('فتح وثيقة', a.title, 'view');
+      openEv({
+        title: a.title, meta: `${a.code} · ${a.term} · ${a.pages}p · SHA-256: ${a.hash}`, badge: a.status,
+        body: `<p>${a.summary}</p><div class="grid grid-cols-2 gap-2.5 text-xs tabular"><div class="p-3 rounded-xl border" style="background: var(--bg-deep); border-color: var(--line);"><span class="block" style="color: var(--ink-soft);">الأسئلة المرتبطة</span><strong class="text-lg font-extrabold">${a.qs}</strong></div><div class="p-3 rounded-xl border" style="background: var(--bg-deep); border-color: var(--line);"><span class="block" style="color: var(--ink-soft);">مشاهدات / تحميل</span><strong class="text-lg font-extrabold">${hits[id]} / ${a.dl}</strong></div></div>`,
+        trap: a.trap, cites: citesFor(id.includes('07') ? 'dijkstra' : 'avl', a.year),
+        def: a.type === 'lecture' ? 'lecture' : a.type === 'section' ? 'section' : 'exam'
+      });
+    }
+    function openCell(lbl, yr, val, tid) {
+      track('خريطة حرارة', `${lbl} × ${yr}`, 'hm');
+      openEv({
+        title: `${lbl} — امتحان ${yr}`, meta: `HEATMAP CELL · ${val} MARKS`, badge: val > 0 ? 'مرتبط ثلاثياً' : 'صفر أسئلة',
+        body: val > 0 ? `<p>في امتحان <strong>${yr}</strong> جاء من هذا الجزء ما يعادل <strong class="tabular" style="color: var(--brand);">${val} درجة</strong>. اضغط أي شارة تحت لعرض الصفحة الموثقة.</p>` : `<p>لم تأتِ أسئلة من هذا الجزء في ${yr} — يُراجع ضمن رادار الغائب العائد.</p>`,
+        trap: (TOPICS.find(t => t.id === tid) || {}).trap, cites: citesFor(tid, yr), def: 'exam'
+      });
+    }
+    function openTopic(tid) {
+      const t = TOPICS.find(x => x.id === tid);
+      if (!t) return;
+      track('ملف موضوع', t.title, 'view');
+      openEv({
+        title: t.title, meta: `WEIGHT ${t.weight} · FREQ ${t.freq} · ${t.valid}`, badge: t.cov === 'both' ? 'منطقة ذهبية' : 'موضوع أساسي',
+        body: `<p>متطلب سابق: <strong>${t.prereq}</strong></p><div class="space-y-1.5 text-xs p-3 rounded-xl border" style="background: var(--bg-deep); border-color: var(--line);">${t.tl.map(s => `<div><strong class="mono" style="color: var(--brand);">${s.y}</strong> — ${s.t}</div>`).join('')}</div>`,
+        trap: t.trap, cites: citesFor(tid, 2025), def: 'exam'
+      });
+    }
+
+    // ==================== COMMAND PALETTE ====================
+    function openCmd() { document.getElementById('cmdModal').classList.remove('hidden'); const i = document.getElementById('cmdInp'); i.value = ''; renderCmd(''); setTimeout(() => i.focus(), 40); }
+    function closeCmd() { document.getElementById('cmdModal').classList.add('hidden'); }
+    function renderCmd(q) {
+      q = q.trim().toLowerCase();
+      const all = [
+        ...ARCHIVE.map(a => ({ l: a.title, s: `${badge(a.type).lbl} · ${a.code}`, fn: () => openItem(a.id) })),
+        ...TOPICS.map(t => ({ l: t.title, s: `ملف موضوع · ${t.weight}`, fn: () => openTopic(t.id) })),
+        { l: '⚡ وضع ليلة الامتحان (80/20)', s: 'تركيز سريع', fn: () => toggleExamNight(true) },
+        { l: '📜 تبديل الثيم (كحلي ⇄ عاجي)', s: 'المظهر البصري', fn: toggleTheme },
+        { l: '🛡️ غرفة عمليات الأدمن', s: 'إحصائيات مباشرة', fn: () => switchTab('admin') }
+      ].filter(x => !q || `${x.l} ${x.s}`.toLowerCase().includes(q)).slice(0, 8);
+      window._cmd = all;
+      document.getElementById('cmdList').innerHTML = all.length
+        ? all.map((x, i) => `<button onclick="closeCmd(); window._cmd[${i}].fn()" class="w-full text-right px-4 py-3 hover:bg-[var(--bg-surface-2)] flex items-center justify-between gap-2 transition"><span class="font-bold text-sm truncate">${x.l}</span><span class="mono text-xs shrink-0" style="color: var(--ink-soft);">${x.s}</span></button>`).join('')
+        : `<div class="p-5 text-center text-xs" style="color: var(--ink-muted);">لا توجد نتائج مطابقة</div>`;
+    }
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+      else if (e.key === 'Escape') { closeCmd(); closeEv(); }
+    });
+    window.addEventListener('resize', () => { if (!document.getElementById('evModal').classList.contains('hidden')) setMobPane('d'); });
+
+    // ==================== BOOT ====================
+    document.getElementById('liveBadge').textContent = events.length;
+    setHmMode('lectures');
+    setArchiveFilter('all');
+    setArcView('cards');
+    animateCounters();
+  </script>
+</body>
+</html>

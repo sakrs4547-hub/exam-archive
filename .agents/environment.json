@@ -1,0 +1,3 @@
+{
+  "install": "npm ci && (test -d /home/antigravity/.venvs/archive-tools || python3 -m venv /home/antigravity/.venvs/archive-tools) && /home/antigravity/.venvs/archive-tools/bin/pip install --quiet openpyxl pandas pymupdf pdfplumber python-docx pypdf"
+}
