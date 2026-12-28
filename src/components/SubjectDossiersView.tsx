@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   AlertTriangle,
   BookOpen,
+  Copy,
+  Check,
   CopyCheck,
   ExternalLink,
   Eye,
@@ -11,6 +13,7 @@ import {
   Sparkles,
   UserCheck,
 } from "lucide-react";
+import { toast } from "sonner";
 import {
   DRIVE_MATERIALS,
   SUBJECTS,
@@ -32,10 +35,20 @@ export function SubjectDossiersView({
   onOpenTopicEvidence,
   onOpenMaterial,
 }: SubjectDossiersViewProps) {
+  const [copied, setCopied] = useState(false);
+
   const subject = useMemo(
     () => SUBJECTS.find((s) => s.id === selectedSubjectId) ?? SUBJECTS[0],
     [selectedSubjectId]
   );
+
+  const copySummary = () => {
+    const text = `ملخص سريع — ${subject.nameAr} (${subject.code})\nالممتحن: ${subject.examiners}\nأهم نقاط المذاكرة (80/20): ${subject.examNightFocus}\nالتوقع: ${subject.predictionNext}\nمن منصة المَرصَد الأكاديمي — كينج مريوط`;
+    navigator.clipboard?.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+    toast.success("اتنسخت الرسالة — ابعتها لزمايلك على واتساب!");
+  };
 
   const analysisMaster = useMemo(
     () => DRIVE_MATERIALS.find((m) => m.type === "analysis"),
@@ -50,7 +63,7 @@ export function SubjectDossiersView({
   return (
     <div className="space-y-5">
       {/* Subject Selector Strip */}
-      <div className="arc-card rounded-2xl p-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div className="arc-card rounded-2xl p-3 flex items-center lg:flex-wrap gap-2 overflow-x-auto lg:overflow-visible no-scrollbar">
         {SUBJECTS.map((s) => {
           const active = s.id === subject.id;
           return (
@@ -143,6 +156,19 @@ export function SubjectDossiersView({
                 <FileText className="w-3.5 h-3.5" /> افتح ص {subject.analysisPageStart} من التقرير
               </button>
             )}
+            <button
+              type="button"
+              onClick={copySummary}
+              className="px-3 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 cursor-pointer"
+              style={{ background: "var(--bg-surface-2)", borderColor: "var(--line)", color: "var(--ink)" }}
+            >
+              {copied ? (
+                <Check className="w-3.5 h-3.5" style={{ color: "var(--c-both)" }} />
+              ) : (
+                <Copy className="w-3.5 h-3.5" style={{ color: "var(--brand)" }} />
+              )}
+              رسالة لزمايلك
+            </button>
           </div>
         </div>
 

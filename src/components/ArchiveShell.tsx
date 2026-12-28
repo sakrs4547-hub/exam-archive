@@ -26,17 +26,19 @@ import { OverviewView } from "./OverviewView";
 import { ArchiveVaultView } from "./ArchiveVaultView";
 import { AnalyticsStudioView } from "./AnalyticsStudioView";
 import { SubjectDossiersView } from "./SubjectDossiersView";
+import { StudyHubView } from "./StudyHubView";
 import { AdminOpsView } from "./AdminOpsView";
 import { EvidenceViewerModal, type EvidenceTarget } from "./EvidenceViewerModal";
 
-type TabId = "overview" | "archive" | "analytics" | "topics" | "admin";
+type TabId = "overview" | "archive" | "analytics" | "topics" | "study" | "admin";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "overview", label: "الرئيسية والمرصد" },
+  { id: "topics", label: "المواد (10)" },
+  { id: "study", label: "ذاكر" },
   { id: "archive", label: "خزانة الأرشيف" },
   { id: "analytics", label: "استوديو التحليلات" },
-  { id: "topics", label: "ملفات المواد (10)" },
-  { id: "admin", label: "غرفة عمليات الأدمن" },
+  { id: "admin", label: "الأدمن" },
 ];
 
 const CRAM_KEY = "archive_exam_night_checked_v1";
@@ -48,6 +50,7 @@ export function ArchiveShell({ initialTab = "overview" }: { initialTab?: TabId }
   const [examNight, setExamNight] = useState(false);
   const [cramDone, setCramDone] = useState<Record<string, boolean>>({});
   const [selectedSubject, setSelectedSubject] = useState("phy1");
+  const [studyMode, setStudyMode] = useState<"plan" | "flash" | "top20">("plan");
   const [vaultQuery, setVaultQuery] = useState("");
   const [evidence, setEvidence] = useState<EvidenceTarget | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -477,10 +480,24 @@ export function ArchiveShell({ initialTab = "overview" }: { initialTab?: TabId }
               setSelectedSubject(id);
               switchTab("topics");
             }}
+            onOpenStudy={(m) => {
+              setStudyMode(m);
+              switchTab("study");
+            }}
             onOpenExamNight={() => openExamNight(true)}
             onOpenTopicEvidence={openTopicEvidence}
             onOpenMaterialEvidence={openMaterialEvidence}
             onQuickSearch={handleQuickSearch}
+          />
+        )}
+        {tab === "study" && (
+          <StudyHubView
+            initialMode={studyMode}
+            onOpenTopicEvidence={openTopicEvidence}
+            onSelectSubject={(id) => {
+              setSelectedSubject(id);
+              switchTab("topics");
+            }}
           />
         )}
         {tab === "archive" && (

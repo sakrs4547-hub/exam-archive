@@ -23,10 +23,23 @@ export function AnalyticsStudioView({
   const [cmpA, setCmpA] = useState("phy1");
   const [cmpB, setCmpB] = useState("hist");
 
+  const SHORT_NAMES: Record<string, string> = {
+    phy1: "فيزياء 1",
+    phy2: "فيزياء 2",
+    math1: "رياضيات 1",
+    math2: "رياضيات 2",
+    mech1: "ميكانيكا 1",
+    mech2: "ميكانيكا 2",
+    draw1: "رسم 1",
+    draw2: "رسم 2",
+    eng: "إنجليزي",
+    hist: "تاريخ",
+  };
+
   const examsChartData = useMemo(
     () =>
       SUBJECTS.map((s) => ({
-        name: s.nameAr,
+        name: SHORT_NAMES[s.id] ?? s.nameAr,
         exams: s.analyzedExams,
         topics: s.topics.length,
         guaranteed: s.topics.filter((t) => t.priority === "guaranteed").length,
@@ -100,6 +113,17 @@ export function AnalyticsStudioView({
               </BarChart>
             </ResponsiveContainer>
           </div>
+          <details
+            className="text-[11px] rounded-xl border p-2.5"
+            style={{ background: "var(--bg-deep)", borderColor: "var(--line)", color: "var(--ink-muted)" }}
+          >
+            <summary className="font-bold cursor-pointer" style={{ color: "var(--brand)" }}>
+              يعني إيه تشابه TF-IDF؟
+            </summary>
+            <p className="mt-1.5 leading-relaxed">
+              خوارزمية مقارنة نصية تقيس تطابق صياغة الأسئلة بين امتحانين مختلفين (0.45 أو أعلى = نفس الفكرة أو نفس السؤال). الأرقام دي بتقيس النص الإنجليزي فقط، فعشان كده الرسم والتاريخ والرياضيات اتراجعوا بالمشاهدة البصرية المباشرة.
+            </p>
+          </details>
         </div>
 
         {/* Analyzed Exams + Guaranteed Topics */}

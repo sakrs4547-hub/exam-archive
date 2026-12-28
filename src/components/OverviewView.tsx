@@ -26,8 +26,9 @@ import { cn, getPriorityMeta } from "@/lib/utils";
 import { trackEvent } from "@/lib/telemetry";
 
 interface OverviewViewProps {
-  onNavigateTab: (tab: "archive" | "analytics" | "topics" | "admin") => void;
+  onNavigateTab: (tab: "archive" | "analytics" | "topics" | "study" | "admin") => void;
   onSelectSubject: (subjectId: string) => void;
+  onOpenStudy: (mode: "plan" | "flash" | "top20") => void;
   onOpenExamNight: () => void;
   onOpenTopicEvidence: (topic: RecurringTopic, subject: SubjectProfile) => void;
   onOpenMaterialEvidence: (material: DriveMaterial, page?: number) => void;
@@ -58,6 +59,7 @@ const levelLabel = (level: number) => {
 export function OverviewView({
   onNavigateTab,
   onSelectSubject,
+  onOpenStudy,
   onOpenExamNight,
   onOpenTopicEvidence,
   onOpenMaterialEvidence,
@@ -358,6 +360,89 @@ export function OverviewView({
           </motion.div>
         ))}
       </div>
+
+      {/* Quick Start Bar ("ابدأ منين؟") */}
+      <div className="arc-card rounded-2xl p-3.5 flex flex-wrap items-center gap-2 text-xs">
+        <span className="font-extrabold px-2" style={{ color: "var(--brand)" }}>
+          ابدأ منين؟
+        </span>
+        {[
+          { label: "خطة مذاكرة بالوقت", cls: "chip-exam", onClick: () => onOpenStudy("plan") },
+          { label: "أهم 20 فكرة", cls: "chip-brand", onClick: () => onOpenStudy("top20") },
+          { label: "فلاش كاردز (Space)", cls: "chip-lecture", onClick: () => onOpenStudy("flash") },
+          { label: "قارن مادتين", cls: "chip-both", onClick: () => onNavigateTab("analytics") },
+          {
+            label: "فكرة مضمونة عشوائية",
+            cls: "chip-section",
+            onClick: () => {
+              const all = SUBJECTS.flatMap((s) =>
+                s.topics.filter((t) => t.priority === "guaranteed").map((t) => ({ t, s }))
+              );
+              const pick = all[Math.floor(Math.random() * all.length)];
+              if (pick) onOpenTopicEvidence(pick.t, pick.s);
+            },
+          },
+        ].map((btn) => (
+          <button
+            key={btn.label}
+            type="button"
+            onClick={btn.onClick}
+            className={cn(btn.cls, "px-3 py-1.5 rounded-full font-bold transition hover:scale-[1.03] cursor-pointer")}
+          >
+            {btn.label}
+          </button>
+        ))}
+      </div>
+
+      {/* 10 Subject Dossier Cards (5x2 Case-File Grid) */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-base sm:text-lg font-extrabold">ملفات المواد العشرة (Case Files)</h3>
+          <button
+            type="button"
+            onClick={() => onNavigateTab("topics")}
+            className="text-xs font-bold cursor-pointer"
+            style={{ color: "var(--brand)" }}
+          >
+            عرض التفاصيل الكاملة ←
+          </button>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {SUBJECTS.map((s) => {
+            const guaranteedCount = s.topics.filter((t) => t.priority === "guaranteed").length;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => onSelectSubject(s.id)}
+                className="text-right arc-card arc-card-hover rounded-2xl p-3.5 relative overflow-hidden flex flex-col gap-2 cursor-pointer"
+              >
+                <div
+                  className="h-1 w-full absolute top-0 left-0 right-0"
+                  style={{ background: `var(--c-${s.colorKey})` }}
+                />
+                <div className="flex items-center justify-between gap-1 pt-0.5">
+                  <span className="mono text-[11px] font-bold" style={{ color: "var(--brand)" }}>
+                    {s.code}
+                  </span>
+                  <span className="mono text-[10px] chip-muted px-1.5 py-0.5 rounded tabular">
+                    {s.analyzedExams} امتحان
+                  </span>
+                </div>
+                <div className="text-sm font-extrabold leading-snug">{s.nameAr}</div>
+                <div className="flex items-center justify-between text-[11px] mt-auto pt-1" style={{ color: "var(--ink-soft)" }}>
+                  <span>{guaranteedCount} شبه مؤكد</span>
+                  {s.oldCode && (
+                    <span className="chip-section px-1.5 py-0.5 rounded text-[10px] font-bold">
+                      محدّث
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Interactive Crosshair Heatmap */}
       <section className="arc-card rounded-2xl p-4 sm:p-6 space-y-4">
