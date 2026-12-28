@@ -11,9 +11,36 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ArrowLeftRight, AlertCircle, TrendingDown } from "lucide-react";
+import { ArrowLeftRight, Info } from "lucide-react";
 import { ARCHIVE_META, SUBJECTS, TFIDF_STATS } from "@/data/analysis-data";
 import { trackEvent } from "@/lib/telemetry";
+import {
+  DataPanel,
+  EpistemicTag,
+  InlineNotice,
+  SectionHeader,
+  StatusBadge,
+} from "./ui/Primitives";
+
+const SHORT_NAMES: Record<string, string> = {
+  phy1: "فيزياء 1",
+  phy2: "فيزياء 2",
+  math1: "رياضيات 1",
+  math2: "رياضيات 2",
+  mech1: "ميكانيكا 1",
+  mech2: "ميكانيكا 2",
+  draw1: "رسم 1",
+  draw2: "رسم 2",
+  eng: "إنجليزي",
+  hist: "تاريخ",
+};
+
+const RESTRAINED_COLORS = [
+  "var(--steel)",
+  "var(--gold)",
+  "var(--success)",
+  "var(--danger)",
+];
 
 export function AnalyticsStudioView({
   onSelectSubject,
@@ -23,25 +50,11 @@ export function AnalyticsStudioView({
   const [cmpA, setCmpA] = useState("phy1");
   const [cmpB, setCmpB] = useState("hist");
 
-  const SHORT_NAMES: Record<string, string> = {
-    phy1: "فيزياء 1",
-    phy2: "فيزياء 2",
-    math1: "رياضيات 1",
-    math2: "رياضيات 2",
-    mech1: "ميكانيكا 1",
-    mech2: "ميكانيكا 2",
-    draw1: "رسم 1",
-    draw2: "رسم 2",
-    eng: "إنجليزي",
-    hist: "تاريخ",
-  };
-
   const examsChartData = useMemo(
     () =>
       SUBJECTS.map((s) => ({
         name: SHORT_NAMES[s.id] ?? s.nameAr,
         exams: s.analyzedExams,
-        topics: s.topics.length,
         guaranteed: s.topics.filter((t) => t.priority === "guaranteed").length,
         id: s.id,
       })),
@@ -63,189 +76,205 @@ export function AnalyticsStudioView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
+      <SectionHeader
+        eyebrow="ANALYTICAL WORKSPACE"
+        title="استوديو التحليلات والإحصائيات"
+        description="قراءات كمية وتاريخية مبنية على المصادر الأصلية. يتم التمييز صراحةً بين البيانات التاريخية، الإحصاءات المحسوبة، والاستنتاجات التحليلية."
+        actions={
+          <div className="flex flex-wrap gap-1.5">
+            <EpistemicTag kind="historical" />
+            <EpistemicTag kind="calculated" />
+            <EpistemicTag kind="inferred" />
+          </div>
+        }
+      />
+
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* TF-IDF Similarity */}
-        <div className="lg:col-span-6 arc-card rounded-2xl p-5 space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h3 className="text-base font-extrabold">أزواج التشابه النصي (TF-IDF ≥ 0.45)</h3>
-              <p className="text-xs mt-0.5" style={{ color: "var(--ink-muted)" }}>
-                يقيس الصياغة الإنجليزية المتطابقة بين السنين — التكرار الفعلي في الرسم والرياضيات والتاريخ أعلى بالمشاهدة البصرية
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <DataPanel className="lg:col-span-6 p-5 space-y-4">
+          <div className="flex items-start justify-between gap-2 pb-3 border-b" style={{ borderColor: "var(--border)" }}>
+            <div className="space-y-0.5">
+              <h3 className="text-[16px] font-semibold">أزواج التشابه النصي (TF-IDF ≥ 0.45)</h3>
+              <p className="text-[12.5px]" style={{ color: "var(--text-muted)" }}>
+                يقيس تطابق الصياغة الإنجليزية بين الامتحانات — المصدر: ص 52 من التقرير
               </p>
             </div>
-            <span className="chip-brand mono text-xs px-2 py-0.5 rounded shrink-0">
-              P.52
-            </span>
+            <EpistemicTag kind="calculated" />
           </div>
           <div className="h-64 w-full" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={TFIDF_STATS}
                 layout="vertical"
-                margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+                margin={{ top: 4, right: 16, left: 8, bottom: 4 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,179,214,0.14)" horizontal={false} />
-                <XAxis type="number" stroke="var(--ink-soft)" fontSize={12} />
-                <YAxis
-                  dataKey="name"
-                  type="category"
-                  stroke="var(--ink-muted)"
-                  fontSize={12}
-                  width={90}
-                />
+                <CartesianGrid strokeDasharray="2 3" stroke="var(--border)" horizontal={false} />
+                <XAxis type="number" stroke="var(--text-muted)" fontSize={12} tickLine={false} />
+                <YAxis dataKey="name" type="category" stroke="var(--text-secondary)" fontSize={12} width={88} tickLine={false} />
                 <Tooltip
-                  cursor={{ fill: "rgba(229,174,72,0.08)" }}
+                  cursor={{ fill: "var(--bg-subtle)" }}
                   contentStyle={{
-                    background: "var(--bg-surface-2)",
-                    border: "1px solid var(--line-strong)",
-                    borderRadius: "12px",
-                    color: "var(--ink)",
+                    background: "var(--bg-surface)",
+                    border: "1px solid var(--border-strong)",
+                    borderRadius: "6px",
+                    color: "var(--text-primary)",
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="pairs" name="أزواج متشابهة" radius={[0, 6, 6, 0]}>
-                  {TFIDF_STATS.map((entry, idx) => (
-                    <Cell key={idx} fill={entry.color} />
+                <Bar dataKey="pairs" name="أزواج متشابهة" radius={[0, 3, 3, 0]} barSize={16}>
+                  {TFIDF_STATS.map((_, idx) => (
+                    <Cell key={idx} fill={RESTRAINED_COLORS[idx % RESTRAINED_COLORS.length]} />
                   ))}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
           <details
-            className="text-[11px] rounded-xl border p-2.5"
-            style={{ background: "var(--bg-deep)", borderColor: "var(--line)", color: "var(--ink-muted)" }}
+            className="text-[12px] rounded-[6px] border px-3 py-2"
+            style={{ background: "var(--bg-canvas)", borderColor: "var(--border)", color: "var(--text-muted)" }}
           >
-            <summary className="font-bold cursor-pointer" style={{ color: "var(--brand)" }}>
-              يعني إيه تشابه TF-IDF؟
+            <summary className="font-medium cursor-pointer" style={{ color: "var(--text-primary)" }}>
+              توضيح المنهجية: ما هو معامل TF-IDF؟
             </summary>
             <p className="mt-1.5 leading-relaxed">
-              خوارزمية مقارنة نصية تقيس تطابق صياغة الأسئلة بين امتحانين مختلفين (0.45 أو أعلى = نفس الفكرة أو نفس السؤال). الأرقام دي بتقيس النص الإنجليزي فقط، فعشان كده الرسم والتاريخ والرياضيات اتراجعوا بالمشاهدة البصرية المباشرة.
+              خوارزمية مقارنة نصية تقيس تطابق الألفاظ في أسئلة الامتحانات الإنجليزية؛ قيمة 0.45 فأعلى تشير عادةً إلى نفس السؤال أو نفس القالب. مواد الرسم والرياضيات والتاريخ جرى التحقق منها بصرياً مباشرة.
             </p>
           </details>
-        </div>
+        </DataPanel>
 
-        {/* Analyzed Exams + Guaranteed Topics */}
-        <div className="lg:col-span-6 arc-card rounded-2xl p-5 space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h3 className="text-base font-extrabold">الامتحانات المحلّلة والأفكار المضمونة</h3>
-              <p className="text-xs mt-0.5" style={{ color: "var(--ink-muted)" }}>
-                مقارنة عدد الامتحانات المحلّلة مع عدد الموضوعات شبه المؤكدة لكل مادة
+        <DataPanel className="lg:col-span-6 p-5 space-y-4">
+          <div className="flex items-start justify-between gap-2 pb-3 border-b" style={{ borderColor: "var(--border)" }}>
+            <div className="space-y-0.5">
+              <h3 className="text-[16px] font-semibold">حجم العيّنة مقابل الأفكار شبه المؤكدة</h3>
+              <p className="text-[12.5px]" style={{ color: "var(--text-muted)" }}>
+                إجمالي {ARCHIVE_META.totalAnalyzedExams} امتحاناً محلّلاً موزّعاً على المواد العشرة
               </p>
             </div>
-            <span className="chip-both mono text-xs px-2 py-0.5 rounded shrink-0">
-              {ARCHIVE_META.totalAnalyzedExams} EXAM
-            </span>
+            <EpistemicTag kind="historical" />
           </div>
           <div className="h-64 w-full" dir="ltr">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={examsChartData}
-                margin={{ top: 5, right: 10, left: -10, bottom: 32 }}
+                margin={{ top: 4, right: 8, left: -14, bottom: 28 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,179,214,0.14)" vertical={false} />
+                <CartesianGrid strokeDasharray="2 3" stroke="var(--border)" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  stroke="var(--ink-soft)"
+                  stroke="var(--text-muted)"
                   fontSize={11}
                   angle={-25}
                   textAnchor="end"
                   interval={0}
+                  tickLine={false}
                 />
-                <YAxis stroke="var(--ink-soft)" fontSize={12} />
+                <YAxis stroke="var(--text-muted)" fontSize={12} tickLine={false} />
                 <Tooltip
-                  cursor={{ fill: "rgba(56,189,248,0.08)" }}
+                  cursor={{ fill: "var(--bg-subtle)" }}
                   contentStyle={{
-                    background: "var(--bg-surface-2)",
-                    border: "1px solid var(--line-strong)",
-                    borderRadius: "12px",
-                    color: "var(--ink)",
+                    background: "var(--bg-surface)",
+                    border: "1px solid var(--border-strong)",
+                    borderRadius: "6px",
+                    color: "var(--text-primary)",
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="exams" name="امتحانات محلّلة" fill="var(--c-lecture)" radius={[5, 5, 0, 0]} />
-                <Bar dataKey="guaranteed" name="أفكار شبه مؤكدة" fill="var(--c-exam)" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="exams" name="امتحانات محلّلة" fill="var(--steel)" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="guaranteed" name="أفكار شبه مؤكدة" fill="var(--gold)" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+          <div className="flex items-center gap-4 text-[12px]" style={{ color: "var(--text-muted)" }}>
+            <span className="inline-flex items-center gap-1.5">
+              <i className="w-2.5 h-2.5 rounded-[2px] inline-block" style={{ background: "var(--steel)" }} /> امتحانات محلّلة
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <i className="w-2.5 h-2.5 rounded-[2px] inline-block" style={{ background: "var(--gold)" }} /> أفكار شبه مؤكدة
+            </span>
+          </div>
+        </DataPanel>
       </div>
 
-      {/* 2025/2026 Structural Shift Cards */}
-      <div className="arc-card rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <TrendingDown className="w-5 h-5" style={{ color: "var(--c-exam)" }} />
-            <div>
-              <h3 className="text-base font-extrabold">تحوّل 2025/2026: الدرجة (60 ← 50) وتغيير الأكواد</h3>
-              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                ملخص التغييرات الهيكلية التي بدأت في الترم الأول 2025/2026
-              </p>
-            </div>
+      {/* 2025/2026 Structural Shift Table */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style={{ borderColor: "var(--border)" }}>
+          <h3 className="text-[18px] font-semibold">التحوّل الهيكلي في عام 2025/2026</h3>
+          <EpistemicTag kind="historical" />
+        </div>
+
+        <DataPanel className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="ds-table min-w-[640px]">
+              <thead>
+                <tr>
+                  <th>المادة</th>
+                  <th>تغيير الكود</th>
+                  <th className="text-center">الدرجة الكلية</th>
+                  <th>ملخص التغيّر</th>
+                  <th className="text-end">إجراء</th>
+                </tr>
+              </thead>
+              <tbody>
+                {codeChanges.map((s) => (
+                  <tr key={s.id}>
+                    <td className="font-semibold whitespace-nowrap">{s.nameAr}</td>
+                    <td>
+                      {s.oldCode ? (
+                        <span className="mono text-[12px]">
+                          <span className="line-through" style={{ color: "var(--text-muted)" }}>{s.oldCode}</span>
+                          {" → "}
+                          <strong style={{ color: "var(--text-primary)" }}>{s.code}</strong>
+                        </span>
+                      ) : (
+                        <span className="mono text-[12px]" style={{ color: "var(--text-muted)" }}>
+                          ثابت ({s.code})
+                        </span>
+                      )}
+                    </td>
+                    <td className="text-center">
+                      <StatusBadge tone="danger">
+                        <span className="mono">{s.previousMarks} → {s.latestMarks}</span>
+                      </StatusBadge>
+                    </td>
+                    <td className="max-w-md text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                      {s.shiftSummary}
+                    </td>
+                    <td className="text-end">
+                      <button
+                        type="button"
+                        onClick={() => onSelectSubject(s.id)}
+                        className="ds-btn-secondary px-2.5 py-1 text-[12px] font-medium cursor-pointer"
+                      >
+                        فتح الملف
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <span className="chip-exam mono text-xs px-2.5 py-0.5 rounded-full font-bold">
-            NEW ERA · 2026
-          </span>
-        </div>
+        </DataPanel>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {codeChanges.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => onSelectSubject(s.id)}
-              className="text-right rounded-xl p-4 border transition hover:border-amber-400/50 space-y-2 cursor-pointer"
-              style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-extrabold text-sm">{s.nameAr}</span>
-                <span className="chip-exam mono text-xs px-2 py-0.5 rounded font-bold tabular">
-                  {s.previousMarks} → {s.latestMarks}
-                </span>
-              </div>
-              {s.oldCode && (
-                <div className="mono text-xs" style={{ color: "var(--brand)" }}>
-                  {s.oldCode} → {s.code}
-                </div>
-              )}
-              <p className="text-xs line-clamp-2" style={{ color: "var(--ink-muted)" }}>
-                {s.shiftSummary}
-              </p>
-            </button>
-          ))}
-        </div>
-
-        <div
-          className="rounded-xl p-3.5 text-xs flex items-start gap-2 border"
-          style={{ background: "var(--bg-deep)", borderColor: "var(--line)", color: "var(--ink-muted)" }}
-        >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--c-section)" }} />
-          <span>
-            <strong>توزيع الـ 148 نسخة امتحان الخام في الملفات الممسوحة:</strong>{" "}
-            {ARCHIVE_META.uniqueTerm1Exams} امتحان ترم أول فريد + {ARCHIVE_META.duplicateCopiesRemoved} نسخة ترم أول مكررة تم استبعادها + {ARCHIVE_META.term2CopiesInFiles} نسخة ترم ثانٍ + {ARCHIVE_META.summerCopiesInFiles} نسخة صيفي (شُمل منها {ARCHIVE_META.summerExamsIncluded} امتحانات صيفي لمواد الترم الأول = {ARCHIVE_META.totalAnalyzedExams} امتحاناً محللاً).
-          </span>
-        </div>
+        <InlineNotice tone="neutral" icon={<Info className="w-4 h-4" strokeWidth={1.65} />}>
+          <strong>جرد النسخ الخام ({ARCHIVE_META.totalCopiesScanned} نسخة ممسوحة):</strong>{" "}
+          {ARCHIVE_META.uniqueTerm1Exams} امتحان ترم أول فريد + {ARCHIVE_META.duplicateCopiesRemoved} نسخة ترم أول مكررة مستبعدة + {ARCHIVE_META.term2CopiesInFiles} ترم ثانٍ + {ARCHIVE_META.summerCopiesInFiles} صيفي (شُمل منها {ARCHIVE_META.summerExamsIncluded} لمواد الترم الأول = {ARCHIVE_META.totalAnalyzedExams} امتحاناً محلّلاً).
+        </InlineNotice>
       </div>
 
       {/* Side-by-Side Comparison */}
-      <div className="arc-card rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b" style={{ borderColor: "var(--border)" }}>
           <div className="flex items-center gap-2">
-            <ArrowLeftRight className="w-4 h-4" style={{ color: "var(--brand)" }} />
-            <div>
-              <h3 className="text-base font-extrabold">مقارنة مادتين وجهاً لوجه</h3>
-              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                قارن أسلوب الممتحن والتكرار وعدد الامتحانات وخطة المذاكرة
-              </p>
-            </div>
+            <ArrowLeftRight className="w-4 h-4" style={{ color: "var(--text-muted)" }} strokeWidth={1.7} />
+            <h3 className="text-[18px] font-semibold">مقارنة مادتين جنباً إلى جنب</h3>
           </div>
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex items-center gap-2 text-[13px]">
             <select
+              aria-label="المادة الأولى للمقارنة"
               value={cmpA}
               onChange={(e) => handleCompare("a", e.target.value)}
-              className="arc-input rounded-xl px-3 py-1.5 font-bold cursor-pointer"
+              className="ds-input px-3 py-1.5 font-medium cursor-pointer"
             >
               {SUBJECTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -253,13 +282,14 @@ export function AnalyticsStudioView({
                 </option>
               ))}
             </select>
-            <span className="mono font-bold" style={{ color: "var(--brand)" }}>
+            <span className="mono text-[12px]" style={{ color: "var(--text-muted)" }}>
               VS
             </span>
             <select
+              aria-label="المادة الثانية للمقارنة"
               value={cmpB}
               onChange={(e) => handleCompare("b", e.target.value)}
-              className="arc-input rounded-xl px-3 py-1.5 font-bold cursor-pointer"
+              className="ds-input px-3 py-1.5 font-medium cursor-pointer"
             >
               {SUBJECTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -270,63 +300,56 @@ export function AnalyticsStudioView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[subA, subB].map((s) => (
-            <div
-              key={s.id}
-              className="rounded-xl p-4 border space-y-3"
-              style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h4 className="text-base font-extrabold">{s.nameAr}</h4>
-                  <p className="text-xs" style={{ color: "var(--ink-soft)" }}>
-                    {s.examiners}
-                  </p>
+        <DataPanel className="overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse" style={{ borderColor: "var(--border)" }}>
+            {[subA, subB].map((s) => (
+              <div key={s.id} className="p-5 space-y-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 className="text-[17px] font-semibold">{s.nameAr}</h4>
+                    <p className="text-[12.5px]" style={{ color: "var(--text-muted)" }}>
+                      {s.examiners}
+                    </p>
+                  </div>
+                  <span className="mono text-[12px] px-2 py-0.5 rounded-[4px] border" style={{ background: "var(--bg-subtle)", borderColor: "var(--border)" }}>
+                    {s.code}
+                  </span>
                 </div>
-                <span className="mono chip-brand px-2.5 py-0.5 rounded-full text-xs font-bold">
-                  {s.code}
-                </span>
-              </div>
 
-              <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                <div className="rounded-lg p-2 border" style={{ background: "var(--bg-surface)", borderColor: "var(--line)" }}>
-                  <div className="text-lg font-extrabold tabular" style={{ color: "var(--c-lecture)" }}>
-                    {s.analyzedExams}
+                <dl className="grid grid-cols-3 gap-3 py-3 border-y text-center" style={{ borderColor: "var(--border)" }}>
+                  <div>
+                    <dt className="text-[11px]" style={{ color: "var(--text-muted)" }}>الامتحانات</dt>
+                    <dd className="mono text-[20px] font-semibold tabular">{s.analyzedExams}</dd>
                   </div>
-                  <div style={{ color: "var(--ink-soft)" }}>امتحانات</div>
-                </div>
-                <div className="rounded-lg p-2 border" style={{ background: "var(--bg-surface)", borderColor: "var(--line)" }}>
-                  <div className="text-lg font-extrabold tabular" style={{ color: "var(--brand)" }}>
-                    {s.latestMarks}
+                  <div>
+                    <dt className="text-[11px]" style={{ color: "var(--text-muted)" }}>الدرجة</dt>
+                    <dd className="mono text-[20px] font-semibold tabular">{s.latestMarks}</dd>
                   </div>
-                  <div style={{ color: "var(--ink-soft)" }}>الدرجة</div>
-                </div>
-                <div className="rounded-lg p-2 border" style={{ background: "var(--bg-surface)", borderColor: "var(--line)" }}>
-                  <div className="text-lg font-extrabold tabular" style={{ color: "var(--c-both)" }}>
-                    {s.tfidfPairs}
+                  <div>
+                    <dt className="text-[11px]" style={{ color: "var(--text-muted)" }}>TF-IDF</dt>
+                    <dd className="mono text-[20px] font-semibold tabular">{s.tfidfPairs}</dd>
                   </div>
-                  <div style={{ color: "var(--ink-soft)" }}>تشابه TF-IDF</div>
-                </div>
-              </div>
+                </dl>
 
-              <div className="text-xs space-y-1">
-                <div className="font-bold" style={{ color: "var(--c-exam)" }}>
-                  خطة أعلى عائد:
+                <div className="space-y-1 text-[13px]">
+                  <div className="font-semibold" style={{ color: "var(--text-primary)" }}>
+                    الأولوية القصوى:
+                  </div>
+                  <p style={{ color: "var(--text-secondary)" }}>{s.examNightFocus}</p>
                 </div>
-                <p style={{ color: "var(--ink-muted)" }}>{s.examNightFocus}</p>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectSubject(s.id)}
+                  className="text-[13px] font-medium underline underline-offset-4 cursor-pointer"
+                  style={{ color: "var(--gold-deep)" }}
+                >
+                  فتح الملف الكامل للمادة
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => onSelectSubject(s.id)}
-                className="text-xs font-bold underline underline-offset-4 cursor-pointer"
-                style={{ color: "var(--brand)" }}
-              >
-                افتح الملف الكامل للمادة ←
-              </button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </DataPanel>
       </div>
     </div>
   );

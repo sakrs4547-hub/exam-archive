@@ -18,8 +18,14 @@ import {
 import { toast } from "sonner";
 import { ALL_TOPICS, SUBJECTS } from "@/data/analysis-data";
 import type { RecurringTopic, SubjectProfile } from "@/lib/schema";
-import { cn, getPriorityMeta } from "@/lib/utils";
 import { trackEvent } from "@/lib/telemetry";
+import {
+  DataPanel,
+  EpistemicTag,
+  PriorityBadge,
+  SectionHeader,
+  StatusBadge,
+} from "./ui/Primitives";
 
 type StudyMode = "plan" | "flash" | "top20";
 
@@ -37,13 +43,9 @@ export function StudyHubView({
   const [mode, setMode] = useState<StudyMode>(initialMode);
   const [planSubId, setPlanSubId] = useState("phy1");
   const [budget, setBudget] = useState<"1h" | "3h" | "1d">("3h");
-
-  // Flashcards state
   const [flashSubId, setFlashSubId] = useState("all");
   const [cardIdx, setCardIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
-
-  // Copy state
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const planSubject = useMemo(
@@ -134,7 +136,7 @@ export function StudyHubView({
     a.download = "hiet-top-20-topics.csv";
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("تم تصدير أهم 20 فكرة كملف CSV");
+    toast.success("تم تصدير قائمة أهم 20 فكرة بصيغة CSV");
   };
 
   const downloadCramSheet = () => {
@@ -150,10 +152,10 @@ export function StudyHubView({
       "=== قائمة المراجعة المرتبة بالتكرار ===",
       ...planItems.items.map(
         (t, i) =>
-          `${i + 1}. [ ] ${t.title} (${t.count}/${t.outOf} · ~${planItems.perTopic} دقيقة · ص ${t.analysisPage})${t.trap ? ` — فخ: ${t.trap}` : ""}`
+          `${i + 1}. [ ] ${t.title} (${t.count}/${t.outOf} · ~${planItems.perTopic} دقيقة · ص ${t.analysisPage})${t.trap ? ` — ملاحظة: ${t.trap}` : ""}`
       ),
       "",
-      "=== التوقع المبني على التكرار التاريخي (ليس تسريباً) ===",
+      "=== مؤشر تحليلي مبني على التكرار التاريخي (غير مؤكد) ===",
       planSubject.predictionNext,
     ];
     const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8;" });
@@ -163,69 +165,71 @@ export function StudyHubView({
     a.download = `cram-sheet-${planSubject.id}.txt`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success(`تم تنزيل ورقة ليلة الامتحان لمادة ${planSubject.nameAr}`);
+    toast.success(`تم تنزيل ورقة المراجعة لمادة ${planSubject.nameAr}`);
   };
 
   const copySummary = (s: SubjectProfile) => {
-    const text = `ملخص سريع — ${s.nameAr} (${s.code})\nالممتحن: ${s.examiners}\nأهم حاجة تذاكرها (80/20): ${s.examNightFocus}\nالتوقع: ${s.predictionNext}\nمن منصة المَرصَد الأكاديمي — كينج مريوط`;
+    const text = `ملخص سريع — ${s.nameAr} (${s.code})\nالممتحنون: ${s.examiners}\nأولوية المذاكرة: ${s.examNightFocus}\nمؤشر تحليلي (غير مؤكد): ${s.predictionNext}`;
     navigator.clipboard?.writeText(text);
     setCopiedId(s.id);
     setTimeout(() => setCopiedId(null), 1800);
-    toast.success("اتنسخت الرسالة — ابعتها لزمايلك على واتساب!");
+    toast.success("تم نسخ الملخص");
   };
 
   return (
-    <div className="space-y-5">
-      {/* Mode Switcher */}
-      <div className="arc-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-extrabold">مركز المذاكرة الذكي</h2>
-          <p className="text-xs mt-0.5" style={{ color: "var(--ink-muted)" }}>
-            حوّل تحليل الـ 72 امتحان لخطة مراجعة عملية بالوقت، فلاش كاردز، وقائمة أهم 20 فكرة في المعهد.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <SectionHeader
+        eyebrow="STUDY WORKSPACE"
+        title="مركز المذاكرة الذكي"
+        description="أدوات عملية مبنية على التكرار الموثّق: خطة مراجعة موزونة بالوقت، بطاقات استرجاع، وقائمة أعلى 20 فكرة على مستوى المعهد."
+      />
 
-        <div
-          className="flex items-center gap-1 p-1 rounded-xl border text-xs font-bold"
-          style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
-        >
-          {[
-            { id: "plan" as const, label: "خطة بالوقت", icon: Clock },
-            { id: "flash" as const, label: "فلاش كاردز", icon: Layers },
-            { id: "top20" as const, label: "أهم 20 فكرة", icon: Trophy },
-          ].map((m) => {
-            const Icon = m.icon;
-            const active = mode === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => {
-                  setMode(m.id);
-                  trackEvent("page_view", "tool", `study:${m.id}`);
-                }}
-                className="px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer transition"
-                style={{
-                  background: active ? "var(--brand)" : "transparent",
-                  color: active ? "var(--brand-ink)" : "var(--ink-muted)",
-                }}
-              >
-                <Icon className="w-3.5 h-3.5" /> {m.label}
-              </button>
-            );
-          })}
-        </div>
+      {/* Underline Mode Tabs */}
+      <div
+        className="flex items-center gap-2 border-b overflow-x-auto no-scrollbar"
+        style={{ borderColor: "var(--border)" }}
+        role="tablist"
+      >
+        {[
+          { id: "plan" as const, label: "خطة بالوقت", icon: Clock },
+          { id: "flash" as const, label: "بطاقات المراجعة", icon: Layers },
+          { id: "top20" as const, label: "أهم 20 فكرة", icon: Trophy },
+        ].map((m) => {
+          const Icon = m.icon;
+          const active = mode === m.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => {
+                setMode(m.id);
+                trackEvent("page_view", "tool", `study:${m.id}`);
+              }}
+              className="px-4 py-2.5 text-[13.5px] whitespace-nowrap border-b-2 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              style={{
+                borderBottomColor: active ? "var(--gold)" : "transparent",
+                color: active ? "var(--text-primary)" : "var(--text-muted)",
+                fontWeight: active ? 600 : 400,
+              }}
+            >
+              <Icon className="w-4 h-4" strokeWidth={1.65} /> {m.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* MODE 1: Smart Time-Budget Plan */}
+      {/* MODE 1: Time-Budget Plan */}
       {mode === "plan" && (
-        <div className="space-y-4">
-          <div className="arc-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2.5">
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <select
+                aria-label="اختيار المادة للخطة"
                 value={planSubId}
                 onChange={(e) => setPlanSubId(e.target.value)}
-                className="arc-input rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer"
+                className="ds-input px-3 py-2 text-[13px] font-medium cursor-pointer"
               >
                 {SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -235,22 +239,25 @@ export function StudyHubView({
               </select>
 
               <div
-                className="flex items-center gap-1 p-1 rounded-xl border text-xs font-bold"
-                style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
+                className="flex rounded-[6px] border overflow-hidden text-[12.5px]"
+                style={{ borderColor: "var(--border-strong)" }}
+                role="group"
+                aria-label="المدة المتاحة"
               >
                 {[
                   { id: "1h" as const, label: "ساعة واحدة" },
                   { id: "3h" as const, label: "3 ساعات" },
                   { id: "1d" as const, label: "يوم كامل" },
-                ].map((b) => (
+                ].map((b, idx) => (
                   <button
                     key={b.id}
                     type="button"
                     onClick={() => setBudget(b.id)}
-                    className="px-3 py-1.5 rounded-lg cursor-pointer transition"
+                    className="px-3 py-2 font-medium cursor-pointer"
                     style={{
-                      background: budget === b.id ? "var(--c-exam)" : "transparent",
-                      color: budget === b.id ? "#fff" : "var(--ink-muted)",
+                      borderInlineStart: idx > 0 ? "1px solid var(--border-strong)" : "none",
+                      background: budget === b.id ? "var(--action)" : "var(--bg-surface)",
+                      color: budget === b.id ? "var(--text-on-action)" : "var(--text-secondary)",
                     }}
                   >
                     {b.label}
@@ -263,119 +270,116 @@ export function StudyHubView({
               <button
                 type="button"
                 onClick={() => copySummary(planSubject)}
-                className="px-3 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 cursor-pointer"
-                style={{ background: "var(--bg-surface-2)", borderColor: "var(--line)" }}
+                className="ds-btn-secondary px-3 py-2 text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {copiedId === planSubject.id ? (
-                  <Check className="w-3.5 h-3.5" style={{ color: "var(--c-both)" }} />
+                  <Check className="w-3.5 h-3.5" style={{ color: "var(--success)" }} />
                 ) : (
-                  <Copy className="w-3.5 h-3.5" style={{ color: "var(--brand)" }} />
+                  <Copy className="w-3.5 h-3.5" strokeWidth={1.65} />
                 )}
-                رسالة لزمايلك
+                نسخ الملخص
               </button>
               <button
                 type="button"
                 onClick={downloadCramSheet}
-                className="px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-                style={{ background: "var(--brand)", color: "var(--brand-ink)" }}
+                className="ds-btn-primary px-3.5 py-2 text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5" /> نزّل ورقة ليلة الامتحان
+                <Printer className="w-3.5 h-3.5" strokeWidth={1.65} /> تنزيل ورقة المراجعة
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-4 arc-card rounded-2xl p-5 flex flex-col items-center justify-center text-center space-y-3">
-              <svg width="130" height="130" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="50" fill="none" stroke="var(--bg-surface-3)" strokeWidth="10" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <DataPanel className="lg:col-span-4 p-6 flex flex-col items-center justify-center text-center space-y-3">
+              <svg width="124" height="124" viewBox="0 0 120 120" aria-label={`نسبة التغطية التقديرية ${planItems.coveragePct}%`}>
+                <circle cx="60" cy="60" r="48" fill="none" stroke="var(--bg-subtle)" strokeWidth="8" />
                 <circle
                   cx="60"
                   cy="60"
-                  r="50"
+                  r="48"
                   fill="none"
-                  stroke="var(--c-both)"
-                  strokeWidth="10"
+                  stroke="var(--success)"
+                  strokeWidth="8"
                   strokeLinecap="round"
-                  strokeDasharray="314"
-                  strokeDashoffset={314 * (1 - planItems.coveragePct / 100)}
+                  strokeDasharray="302"
+                  strokeDashoffset={302 * (1 - planItems.coveragePct / 100)}
                   transform="rotate(-90 60 60)"
-                  style={{ transition: "stroke-dashoffset 0.5s ease" }}
+                  style={{ transition: "stroke-dashoffset 220ms ease" }}
                 />
-                <text x="60" y="56" textAnchor="middle" fontSize="24" fontWeight="800" fill="var(--ink)" className="tabular">
+                <text x="60" y="57" textAnchor="middle" fontSize="22" fontWeight="600" fill="var(--text-primary)" className="mono">
                   {planItems.coveragePct}%
                 </text>
-                <text x="60" y="74" textAnchor="middle" fontSize="11" fill="var(--ink-muted)">
-                  تغطية تقديرية
+                <text x="60" y="75" textAnchor="middle" fontSize="11" fill="var(--text-muted)">
+                  تغطية إحصائية
                 </text>
               </svg>
               <div className="space-y-1">
-                <div className="text-sm font-extrabold">{planSubject.nameAr}</div>
-                <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                  حوالي <strong className="tabular">{planItems.perTopic} دقيقة</strong> لكل موضوع من أعلى {planItems.items.length} موضوعات تكراراً.
+                <div className="text-[16px] font-semibold">{planSubject.nameAr}</div>
+                <p className="text-[13px]" style={{ color: "var(--text-muted)" }}>
+                  متوسط <strong className="mono">{planItems.perTopic}</strong> دقيقة لكل موضوع من أعلى {planItems.items.length} موضوعات.
                 </p>
               </div>
-              <details className="w-full text-right text-[11px] rounded-xl border p-2.5" style={{ background: "var(--bg-deep)", borderColor: "var(--line)", color: "var(--ink-muted)" }}>
-                <summary className="font-bold cursor-pointer" style={{ color: "var(--brand)" }}>
-                  يعني إيه تغطية تقديرية؟
+              <EpistemicTag kind="calculated" />
+              <details
+                className="w-full text-start text-[12px] rounded-[6px] border p-2.5 mt-1"
+                style={{ background: "var(--bg-canvas)", borderColor: "var(--border)", color: "var(--text-muted)" }}
+              >
+                <summary className="font-medium cursor-pointer" style={{ color: "var(--text-primary)" }}>
+                  كيف تُحسب هذه النسبة؟
                 </summary>
                 <p className="mt-1.5 leading-relaxed">
-                  بتحسب وزن الموضوعات اللي هتذاكرها مقارنة بإجمالي تكرار موضوعات المادة في الـ {planSubject.analyzedExams} امتحانات السابقة — ده مؤشر إحصائي للاستذكار الذكي مش تسريب للامتحان.
+                  وزن الموضوعات المختارة مقسوماً على إجمالي وزن التكرار التاريخي في الـ {planSubject.analyzedExams} امتحانات المحلّلة للمادة. ليست ضماناً لمحتوى الامتحان القادم.
                 </p>
               </details>
-            </div>
+            </DataPanel>
 
-            <div className="lg:col-span-8 arc-card rounded-2xl p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-extrabold">خطواتك بالترتيب</h3>
+            <DataPanel className="lg:col-span-8 divide-y overflow-hidden">
+              <div className="px-5 py-3 flex items-center justify-between" style={{ background: "var(--bg-subtle)", borderColor: "var(--border)" }}>
+                <span className="text-[13px] font-semibold">ترتيب المراجعة المقترح</span>
                 <button
                   type="button"
                   onClick={() => onSelectSubject(planSubject.id)}
-                  className="text-xs font-bold underline underline-offset-4 cursor-pointer"
-                  style={{ color: "var(--brand)" }}
+                  className="text-[12px] font-medium underline underline-offset-4 cursor-pointer"
+                  style={{ color: "var(--gold-deep)" }}
                 >
-                  افتح ملف المادة الكامل ←
+                  فتح ملف المادة
                 </button>
               </div>
-              <div className="space-y-2.5">
-                {planItems.items.map((t, idx) => {
-                  const pMeta = getPriorityMeta(t.priority);
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => onOpenTopicEvidence(t, planSubject)}
-                      className="w-full text-right rounded-xl p-3.5 border flex items-start gap-3 transition hover:border-amber-400/50 cursor-pointer"
-                      style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
-                    >
-                      <span
-                        className="w-7 h-7 rounded-lg mono text-xs font-extrabold flex items-center justify-center shrink-0"
-                        style={{ background: "var(--c-exam-bg)", color: "var(--c-exam)" }}
-                      >
-                        {idx + 1}
-                      </span>
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-sm font-extrabold">{t.title}</span>
-                          <div className="flex items-center gap-1.5">
-                            <span className="mono chip-brand text-[11px] px-2 py-0.5 rounded font-bold tabular">
-                              ~{planItems.perTopic} د
-                            </span>
-                            <span className={cn(pMeta.chipClass, "text-[11px] px-2 py-0.5 rounded-full font-bold")}>
-                              {t.count}/{t.outOf}
-                            </span>
-                          </div>
-                        </div>
-                        {t.note && (
-                          <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                            {t.note}
-                          </p>
-                        )}
+              {planItems.items.map((t, idx) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onOpenTopicEvidence(t, planSubject)}
+                  className="w-full text-start px-5 py-4 flex items-start gap-4 transition-colors hover:bg-[var(--bg-subtle)]/45 cursor-pointer"
+                  style={{ borderColor: "var(--border)" }}
+                >
+                  <span
+                    className="mono text-[12px] font-semibold w-6 h-6 rounded-[4px] border flex items-center justify-center shrink-0 mt-0.5"
+                    style={{ background: "var(--bg-subtle)", borderColor: "var(--border-strong)", color: "var(--text-primary)" }}
+                  >
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[14.5px] font-semibold">{t.title}</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="mono text-[12px]" style={{ color: "var(--text-muted)" }}>
+                          ~{planItems.perTopic} د
+                        </span>
+                        <StatusBadge tone="steel">
+                          <span className="mono">{t.count}/{t.outOf}</span>
+                        </StatusBadge>
                       </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                    </div>
+                    {t.note && (
+                      <p className="text-[13px]" style={{ color: "var(--text-muted)" }}>
+                        {t.note}
+                      </p>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </DataPanel>
           </div>
         </div>
       )}
@@ -385,92 +389,93 @@ export function StudyHubView({
         <div className="max-w-2xl mx-auto space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <select
+              aria-label="تصفية بطاقات المراجعة"
               value={flashSubId}
               onChange={(e) => {
                 setFlashSubId(e.target.value);
                 setCardIdx(0);
                 setFlipped(false);
               }}
-              className="arc-input rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer"
+              className="ds-input px-3 py-2 text-[13px] font-medium cursor-pointer"
             >
-              <option value="all">كل المواد ({ALL_TOPICS.length} كارت)</option>
+              <option value="all">جميع المواد ({ALL_TOPICS.length} بطاقة)</option>
               {SUBJECTS.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.nameAr} ({s.topics.length})
                 </option>
               ))}
             </select>
-            <div className="mono text-xs chip-brand px-3 py-1 rounded-full font-bold tabular">
-              {safeIdx + 1} / {deck.length} · Space للقلب
-            </div>
+            <span className="mono text-[12px]" style={{ color: "var(--text-muted)" }}>
+              {safeIdx + 1} / {deck.length} · Space للقلب · الأسهم للتنقل
+            </span>
           </div>
 
           <AnimatePresence mode="wait">
             <motion.button
               key={`${activeCard.id}-${flipped ? "b" : "f"}`}
               type="button"
-              initial={{ opacity: 0, rotateY: flipped ? -8 : 8, scale: 0.98 }}
-              animate={{ opacity: 1, rotateY: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.18 }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
               onClick={() => setFlipped((v) => !v)}
-              className="w-full min-h-[270px] arc-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between text-right cursor-pointer border-2"
-              style={{ borderColor: flipped ? "var(--c-both)" : "var(--line-strong)" }}
+              className="w-full min-h-[260px] ds-paper rounded-[8px] p-6 sm:p-8 flex flex-col justify-between text-start cursor-pointer"
+              style={{
+                borderColor: flipped ? "var(--gold)" : "var(--border-strong)",
+              }}
             >
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="chip-brand px-2.5 py-0.5 rounded-full font-bold">
-                  {activeCardSubject?.nameAr} ({activeCardSubject?.code})
+              <div className="flex items-center justify-between gap-2 text-[12px]">
+                <span className="font-medium" style={{ color: "var(--text-secondary)" }}>
+                  {activeCardSubject?.nameAr}{" "}
+                  <span className="mono" style={{ color: "var(--text-muted)" }}>
+                    {activeCardSubject?.code}
+                  </span>
                 </span>
-                <span className="inline-flex items-center gap-1" style={{ color: "var(--ink-soft)" }}>
-                  <RotateCw className="w-3.5 h-3.5" /> {flipped ? "الظهر (التفاصيل)" : "الوجه (اختبر نفسك)"}
+                <span className="inline-flex items-center gap-1" style={{ color: "var(--text-muted)" }}>
+                  <RotateCw className="w-3.5 h-3.5" strokeWidth={1.65} />{" "}
+                  {flipped ? "الإحصائيات والتفاصيل" : "اضغط لإظهار التفاصيل"}
                 </span>
               </div>
 
               {!flipped ? (
-                <div className="py-6 text-center space-y-3">
-                  <h3 className="text-xl sm:text-2xl font-extrabold leading-snug">
+                <div className="py-8 text-center space-y-2.5">
+                  <h3 className="text-[20px] sm:text-[22px] font-semibold leading-snug">
                     {activeCard.title}
                   </h3>
-                  <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                    هل فاكر الفكرة دي اتكررت كام مرة وإيه أشهر صياغة أو فخ فيها؟ اضغط أو دوس Space تشوف الإجابة.
+                  <p className="text-[13px]" style={{ color: "var(--text-muted)" }}>
+                    تذكّر عدد مرات تكرار هذا الموضوع وصياغته المعتادة قبل عرض البطاقة.
                   </p>
                 </div>
               ) : (
-                <div className="py-4 space-y-3 text-sm">
+                <div className="py-4 space-y-3 text-[13px]">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={cn(getPriorityMeta(activeCard.priority).chipClass, "text-xs px-2.5 py-0.5 rounded-full font-bold tabular")}>
-                      اتكرر {activeCard.count} / {activeCard.outOf} امتحانات
-                    </span>
-                    <span className="mono text-xs chip-muted px-2 py-0.5 rounded">
-                      التقرير ص {activeCard.analysisPage}
+                    <PriorityBadge priority={activeCard.priority} />
+                    <span className="mono text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                      ظهر {activeCard.count} من {activeCard.outOf} امتحانات · ص {activeCard.analysisPage}
                     </span>
                   </div>
                   {activeCard.samplePrompt && (
-                    <p dir="auto" className="text-xs p-3 rounded-xl border" style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}>
+                    <p
+                      dir="auto"
+                      className="text-[13px] p-3 rounded-[4px] border"
+                      style={{ background: "var(--bg-canvas)", borderColor: "var(--border)" }}
+                    >
                       {activeCard.samplePrompt}
                     </p>
                   )}
-                  <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-                    {activeCard.note ?? "فكرة متكررة في بنوك أسئلة المادة — راجعها من ملف الامتحانات الأصلي."}
+                  <p className="leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                    {activeCard.note ?? "فكرة متكررة في أرشيف المادة — يُرجى مراجعة ورقة الامتحان الأصلية."}
                   </p>
                   {activeCard.trap && (
-                    <div className="text-xs chip-exam p-2.5 rounded-xl flex items-center gap-1.5">
-                      <AlertTriangle className="w-4 h-4 shrink-0" />
-                      <span>فخ: {activeCard.trap}</span>
+                    <div className="text-[12px] flex items-center gap-1.5" style={{ color: "var(--danger)" }}>
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> ملاحظة: {activeCard.trap}
                     </div>
                   )}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {activeCard.years.map((y) => (
-                      <span key={y} className="mono text-[11px] chip-muted px-2 py-0.5 rounded">
-                        {y}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               )}
 
-              <div className="text-[11px] flex items-center justify-between" style={{ color: "var(--ink-soft)" }}>
-                <span>مبني على الأرشيف الفعلي (بدون نموذج إجابة رسمي — راجع الورقة الأصلية)</span>
+              <div className="text-[11.5px] pt-2 border-t flex items-center justify-between" style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}>
+                <span>لا تتضمن نموذج إجابة رسمي — مرجعها التقرير التحليلي والوثيقة الأصلية</span>
                 <span className="mono">← / →</span>
               </div>
             </motion.button>
@@ -483,8 +488,7 @@ export function StudyHubView({
                 setFlipped(false);
                 setCardIdx((i) => (i - 1 + deck.length) % deck.length);
               }}
-              className="px-4 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1 cursor-pointer"
-              style={{ background: "var(--bg-surface)", borderColor: "var(--line)" }}
+              className="ds-btn-secondary px-4 py-2 text-[13px] font-medium inline-flex items-center gap-1 cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" /> السابق
             </button>
@@ -493,9 +497,10 @@ export function StudyHubView({
               onClick={() => {
                 if (activeCardSubject) onOpenTopicEvidence(activeCard, activeCardSubject);
               }}
-              className="px-4 py-2 rounded-xl text-xs font-bold chip-brand cursor-pointer"
+              className="ds-btn-ghost px-3 py-2 text-[13px] font-medium cursor-pointer"
+              style={{ color: "var(--gold-deep)" }}
             >
-              افتح الدليل الموثّق
+              عرض المرجع الكامل
             </button>
             <button
               type="button"
@@ -503,8 +508,7 @@ export function StudyHubView({
                 setFlipped(false);
                 setCardIdx((i) => (i + 1) % deck.length);
               }}
-              className="px-4 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1 cursor-pointer"
-              style={{ background: "var(--bg-surface)", borderColor: "var(--line)" }}
+              className="ds-btn-secondary px-4 py-2 text-[13px] font-medium inline-flex items-center gap-1 cursor-pointer"
             >
               التالي <ChevronLeft className="w-4 h-4" />
             </button>
@@ -512,61 +516,78 @@ export function StudyHubView({
         </div>
       )}
 
-      {/* MODE 3: Top 20 Ranked Topics */}
+      {/* MODE 3: Top 20 Editorial Table */}
       {mode === "top20" && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-              أعلى 20 فكرة تكراراً على مستوى المعهد بالكامل مرتّبة بنسبة الظهور من 100%.
-            </p>
+            <EpistemicTag kind="calculated" />
             <button
               type="button"
               onClick={exportTop20Csv}
-              className="px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-              style={{ background: "var(--brand)", color: "var(--brand-ink)" }}
+              className="ds-btn-secondary px-3.5 py-2 text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" /> تصدير أهم 20 CSV
+              <Download className="w-3.5 h-3.5" strokeWidth={1.65} /> تصدير CSV
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {top20.map((t, idx) => {
-              const s = SUBJECTS.find((x) => x.id === t.subjectId);
-              const pct = Math.round((t.count / t.outOf) * 100);
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => s && onOpenTopicEvidence(t, s)}
-                  className="text-right arc-card arc-card-hover rounded-2xl overflow-hidden flex items-stretch cursor-pointer"
-                >
-                  <div
-                    className="w-12 shrink-0 flex items-center justify-center mono text-lg font-extrabold tabular"
-                    style={{
-                      background: idx < 5 ? "var(--c-exam)" : idx < 12 ? "var(--brand)" : "var(--bg-surface-3)",
-                      color: idx < 5 ? "#fff" : idx < 12 ? "var(--brand-ink)" : "var(--ink)",
-                    }}
-                  >
-                    {idx + 1}
-                  </div>
-                  <div className="p-3.5 flex-1 min-w-0 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-bold truncate" style={{ color: "var(--brand)" }}>
-                        {s?.nameAr} ({s?.code})
-                      </span>
-                      <span className="mono font-extrabold tabular chip-both px-2 py-0.5 rounded shrink-0">
-                        {t.count}/{t.outOf} ({pct}%)
-                      </span>
-                    </div>
-                    <div className="text-sm font-extrabold truncate">{t.title}</div>
-                    <div className="text-[11px] truncate" style={{ color: "var(--ink-soft)" }}>
-                      {t.note ?? `موثق في التقرير التحليلي ص ${t.analysisPage}`}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          <DataPanel className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="ds-table min-w-[660px]">
+                <thead>
+                  <tr>
+                    <th className="w-12 text-center">#</th>
+                    <th>الفكرة / الموضوع</th>
+                    <th>المادة</th>
+                    <th className="text-center">التكرار</th>
+                    <th className="text-center">النسبة</th>
+                    <th>الأولوية</th>
+                    <th className="text-center">المرجع</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {top20.map((t, idx) => {
+                    const s = SUBJECTS.find((x) => x.id === t.subjectId);
+                    const pct = Math.round((t.count / t.outOf) * 100);
+                    return (
+                      <tr
+                        key={t.id}
+                        className="cursor-pointer"
+                        onClick={() => s && onOpenTopicEvidence(t, s)}
+                      >
+                        <td className="mono text-center font-semibold" style={{ color: idx < 5 ? "var(--gold-deep)" : "var(--text-muted)" }}>
+                          {String(idx + 1).padStart(2, "0")}
+                        </td>
+                        <td>
+                          <div className="font-semibold">{t.title}</div>
+                          {t.note && (
+                            <div className="text-[12px] truncate max-w-md" style={{ color: "var(--text-muted)" }}>
+                              {t.note}
+                            </div>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <span>{s?.nameAr}</span>{" "}
+                          <span className="mono text-[11px]" style={{ color: "var(--text-muted)" }}>
+                            {s?.code}
+                          </span>
+                        </td>
+                        <td className="text-center mono tabular">
+                          {t.count}/{t.outOf}
+                        </td>
+                        <td className="text-center mono font-semibold tabular">{pct}%</td>
+                        <td>
+                          <PriorityBadge priority={t.priority} />
+                        </td>
+                        <td className="text-center mono text-[12px]" style={{ color: "var(--text-muted)" }}>
+                          ص {t.analysisPage}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </DataPanel>
         </div>
       )}
     </div>

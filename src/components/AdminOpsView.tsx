@@ -4,12 +4,15 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Download,
   Trash2,
-  ShieldAlert,
   Search,
   Database,
   HardDrive,
   Flag,
   Activity,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -20,6 +23,12 @@ import {
   type StoredTelemetryEvent,
 } from "@/lib/telemetry";
 import { ARCHIVE_META, DRIVE_MATERIALS } from "@/data/analysis-data";
+import {
+  DataPanel,
+  EmptyState,
+  SectionHeader,
+  StatusBadge,
+} from "./ui/Primitives";
 
 interface LocalReport {
   id: string;
@@ -38,21 +47,10 @@ export function AdminOpsView() {
   const [reports, setReports] = useState<LocalReport[]>([]);
   const [excluded, setExcluded] = useState(false);
 
-  const loadData = () => {
+  useEffect(() => {
     setEvents(getLocalTelemetry());
     setExcluded(isAdminDevice());
-    try {
-      const raw = localStorage.getItem(REPORT_LOCAL_KEY);
-      setReports(raw ? (JSON.parse(raw) as LocalReport[]) : []);
-    } catch {
-      setReports([]);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-    const onTel = () => setEvents(getLocalTelemetry());
-    const onRep = () => {
+    const loadReports = () => {
       try {
         const raw = localStorage.getItem(REPORT_LOCAL_KEY);
         setReports(raw ? (JSON.parse(raw) as LocalReport[]) : []);
@@ -60,11 +58,13 @@ export function AdminOpsView() {
         setReports([]);
       }
     };
+    loadReports();
+    const onTel = () => setEvents(getLocalTelemetry());
     window.addEventListener("archive-telemetry-updated", onTel);
-    window.addEventListener("archive-reports-updated", onRep);
+    window.addEventListener("archive-reports-updated", loadReports);
     return () => {
       window.removeEventListener("archive-telemetry-updated", onTel);
-      window.removeEventListener("archive-reports-updated", onRep);
+      window.removeEventListener("archive-reports-updated", loadReports);
     };
   }, []);
 
@@ -85,13 +85,12 @@ export function AdminOpsView() {
         map.set(q, cur);
       }
     }
-    return Array.from(map.values()).sort((a, b) => b.count - a.count).slice(0, 10);
+    return Array.from(map.values()).sort((a, b) => b.count - a.count).slice(0, 12);
   }, [events]);
 
   const deviceSplit = useMemo(() => {
     const mobile = events.filter((e) => e.device === "mobile").length;
-    const desktop = events.length - mobile;
-    return { mobile, desktop };
+    return { mobile, desktop: events.length - mobile };
   }, [events]);
 
   const exportCsv = () => {
@@ -109,56 +108,50 @@ export function AdminOpsView() {
     a.download = `exam-archive-telemetry-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("تم تصدير سجل التفاعلات CSV");
+    toast.success("تم تصدير سجل الأحداث CSV");
   };
 
   const toggleReportStatus = (id: string) => {
     const next: LocalReport[] = reports.map((r) => {
       if (r.id !== id) return r;
       const order: LocalReport["status"][] = ["new", "reviewing", "resolved"];
-      const idx = (order.indexOf(r.status) + 1) % order.length;
-      return { ...r, status: order[idx] };
+      return { ...r, status: order[(order.indexOf(r.status) + 1) % order.length] };
     });
     setReports(next);
     localStorage.setItem(REPORT_LOCAL_KEY, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent("archive-reports-updated"));
+  };
+
+  const renderReportStatus = (status: LocalReport["status"]) => {
+    if (status === "resolved") {
+      return (
+        <StatusBadge tone="success" icon={<CheckCircle2 className="w-3 h-3" />}>
+          تم الحل
+        </StatusBadge>
+      );
+    }
+    if (status === "reviewing") {
+      return (
+        <StatusBadge tone="gold" icon={<Clock className="w-3 h-3" />}>
+          قيد المراجعة
+        </StatusBadge>
+      );
+    }
+    return (
+      <StatusBadge tone="danger" icon={<AlertTriangle className="w-3 h-3" />}>
+        جديد
+      </StatusBadge>
+    );
   };
 
   return (
-    <div className="space-y-5">
-      {/* Banner */}
-      <div
-        className="arc-card rounded-2xl p-5 relative overflow-hidden"
-        style={{ borderColor: "var(--line-strong)" }}
-      >
-        <div
-          className="h-1 w-full absolute top-0 left-0 right-0"
-          style={{
-            background:
-              "linear-gradient(90deg, var(--brand), var(--c-lecture), var(--c-both))",
-          }}
-        />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="chip-brand mono text-xs px-2.5 py-0.5 rounded-full font-bold">
-                /ADMIN · PRIVATE OPS
-              </span>
-              <span className="chip-both text-xs px-2.5 py-0.5 rounded-full font-bold inline-flex items-center gap-1.5">
-                <span
-                  className="w-1.5 h-1.5 rounded-full inline-block pulse-ring"
-                  style={{ background: "var(--c-both)", color: "var(--c-both)" }}
-                />
-                بث محلي مباشر (Zero-Login Telemetry)
-              </span>
-            </div>
-            <h2 className="text-lg sm:text-xl font-extrabold">
-              غرفة عمليات الأدمن — تحليلات الدفعة والبلاغات
-            </h2>
-            <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-              كل بحث أو فتح ملف أو بحث صفري أو بلاغ خطأ يتم تسجيله هنا بهوية مجهولة (بدون إيميلات أو IP). جاهز للربط المباشر بـ Supabase Auth + RLS.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-8">
+      <SectionHeader
+        eyebrow="OPERATIONS · /ADMIN"
+        title="لوحة الإدارة والقياسات المجهولة"
+        description="متابعة تفاعلات الدفعة، البحث الصفري (المحتوى الناقص)، وبلاغات الأخطاء بدون تخزين إيميلات أو عناوين IP."
+        actions={
+          <>
             <button
               type="button"
               onClick={() => {
@@ -167,26 +160,21 @@ export function AdminOpsView() {
                 setExcluded(next);
                 toast.success(
                   next
-                    ? "تم استبعاد جهازك من الإرسالات البعيدة (is_admin_device=1)"
-                    : "تم تفعيل تتبع الجهاز للاختبار"
+                    ? "تم استبعاد هذا الجهاز من الإرسال البعيد"
+                    : "تم تفعيل تتبع هذا الجهاز"
                 );
               }}
-              className="px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer"
-              style={{
-                background: excluded ? "var(--c-both-bg)" : "var(--bg-surface-2)",
-                borderColor: excluded ? "var(--c-both)" : "var(--line)",
-                color: excluded ? "var(--c-both)" : "var(--ink)",
-              }}
+              className="ds-btn-secondary px-3 py-1.5 text-[12.5px] font-medium cursor-pointer inline-flex items-center gap-1.5"
             >
-              {excluded ? "✓ جهاز الأدمن مستبعد" : "استبعاد جهازي"}
+              <ShieldCheck className="w-3.5 h-3.5" style={{ color: excluded ? "var(--success)" : "var(--text-muted)" }} />
+              {excluded ? "الجهاز مستبعد" : "استبعاد جهازي"}
             </button>
             <button
               type="button"
               onClick={exportCsv}
-              className="px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-              style={{ background: "var(--brand)", color: "var(--brand-ink)" }}
+              className="ds-btn-primary px-3.5 py-1.5 text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" /> تصدير CSV
+              <Download className="w-3.5 h-3.5" strokeWidth={1.7} /> تصدير CSV
             </button>
             <button
               type="button"
@@ -195,195 +183,242 @@ export function AdminOpsView() {
                 setEvents([]);
                 toast.info("تم مسح السجل المحلي");
               }}
-              className="px-3 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1 cursor-pointer"
-              style={{ background: "var(--bg-surface-2)", borderColor: "var(--line)" }}
+              className="ds-btn-secondary px-3 py-1.5 text-[12.5px] font-medium inline-flex items-center gap-1 cursor-pointer"
+              aria-label="مسح السجل المحلي"
             >
-              <Trash2 className="w-3.5 h-3.5" /> مسح
+              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.65} /> مسح
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
-      {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="arc-card rounded-2xl p-4">
-          <div className="text-xs font-bold" style={{ color: "var(--ink-muted)" }}>
-            أحداث مسجلة الآن
+      {/* Restrained 4-column Hairline KPI Ledger */}
+      <DataPanel className="overflow-hidden">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse" style={{ borderColor: "var(--border)" }}>
+          <div className="p-5 space-y-1">
+            <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>أحداث الجلسة الحالية</div>
+            <div className="mono text-[28px] font-semibold tabular">{events.length}</div>
+            <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>
+              ديسكتوب: {deviceSplit.desktop} · موبايل: {deviceSplit.mobile}
+            </div>
           </div>
-          <div className="text-3xl font-extrabold tabular mt-1" style={{ color: "var(--brand)" }}>
-            {events.length}
+          <div className="p-5 space-y-1">
+            <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>البحث الصفري (محتوى ناقص)</div>
+            <div className="mono text-[28px] font-semibold tabular" style={{ color: zeroSearches.length > 0 ? "var(--danger)" : "var(--text-primary)" }}>
+              {zeroSearches.length}
+            </div>
+            <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>استعلامات بلا نتائج</div>
           </div>
-          <div className="text-xs mt-1" style={{ color: "var(--ink-soft)" }}>
-            ديسكتوب: {deviceSplit.desktop} · موبايل: {deviceSplit.mobile}
+          <div className="p-5 space-y-1">
+            <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>البلاغات الواردة</div>
+            <div className="mono text-[28px] font-semibold tabular">{reports.length}</div>
+            <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>
+              {reports.filter((r) => r.status === "new").length} مفتوحة
+            </div>
           </div>
-        </div>
-        <div className="arc-card rounded-2xl p-4">
-          <div className="text-xs font-bold" style={{ color: "var(--ink-muted)" }}>
-            بحث صفري (ناقص!)
-          </div>
-          <div className="text-3xl font-extrabold tabular mt-1" style={{ color: "var(--c-exam)" }}>
-            {zeroSearches.length}
-          </div>
-          <div className="text-xs mt-1" style={{ color: "var(--ink-soft)" }}>
-            طلبات محتوى مش موجود بالأرشيف
-          </div>
-        </div>
-        <div className="arc-card rounded-2xl p-4">
-          <div className="text-xs font-bold" style={{ color: "var(--ink-muted)" }}>
-            بلاغات الدفعة
-          </div>
-          <div className="text-3xl font-extrabold tabular mt-1" style={{ color: "var(--c-section)" }}>
-            {reports.length}
-          </div>
-          <div className="text-xs mt-1" style={{ color: "var(--ink-soft)" }}>
-            {reports.filter((r) => r.status === "new").length} جديد
+          <div className="p-5 space-y-1">
+            <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>وثائق مفهرسة</div>
+            <div className="mono text-[28px] font-semibold tabular">{DRIVE_MATERIALS.length}</div>
+            <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>
+              {ARCHIVE_META.totalAnalyzedExams} امتحان · 9 موثّقة SHA-256
+            </div>
           </div>
         </div>
-        <div className="arc-card rounded-2xl p-4">
-          <div className="text-xs font-bold" style={{ color: "var(--ink-muted)" }}>
-            اكتمال الفهرسة
-          </div>
-          <div className="text-3xl font-extrabold tabular mt-1" style={{ color: "var(--c-both)" }}>
-            {DRIVE_MATERIALS.length}
-          </div>
-          <div className="text-xs mt-1" style={{ color: "var(--ink-soft)" }}>
-            {ARCHIVE_META.totalAnalyzedExams} امتحان · 9 ملفات ببصمة SHA-256
-          </div>
-        </div>
-      </div>
+      </DataPanel>
 
-      {/* Infrastructure Readiness */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="arc-card rounded-2xl p-4 flex items-start gap-3">
-          <Database className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "var(--c-lecture)" }} />
-          <div className="text-xs space-y-1">
-            <div className="font-extrabold">حالة قاعدة البيانات (Supabase)</div>
-            <p style={{ color: "var(--ink-muted)" }}>
-              ملف المخطط <code className="mono">supabase/schema.sql</code> جاهز مع سياسات RLS الكاملة. لإتاحة الحفظ المركزي لجميع طلاب الدفعة، أضف متغيرات البيئة في <code className="mono">.env.local</code> وVercel: <code className="mono">NEXT_PUBLIC_SUPABASE_URL</code> و <code className="mono">SUPABASE_SERVICE_ROLE_KEY</code>.
-            </p>
-          </div>
+      {/* Infrastructure Status Table */}
+      <DataPanel className="overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="ds-table min-w-[600px]">
+            <thead>
+              <tr>
+                <th>المكوّن</th>
+                <th>الحالة</th>
+                <th>التفاصيل والملف المرجعي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="font-medium">
+                  <span className="inline-flex items-center gap-2">
+                    <Database className="w-4 h-4" style={{ color: "var(--steel)" }} strokeWidth={1.65} />
+                    قاعدة البيانات (Supabase)
+                  </span>
+                </td>
+                <td>
+                  <StatusBadge tone="gold" icon={<Clock className="w-3 h-3" />}>
+                    جاهز للربط
+                  </StatusBadge>
+                </td>
+                <td className="text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
+                  ملف <span className="mono">supabase/schema.sql</span> جاهز مع سياسات RLS. يتطلب متغيرات{" "}
+                  <span className="mono">NEXT_PUBLIC_SUPABASE_URL</span> و <span className="mono">SUPABASE_SERVICE_ROLE_KEY</span> للتخزين المركزي.
+                </td>
+              </tr>
+              <tr>
+                <td className="font-medium">
+                  <span className="inline-flex items-center gap-2">
+                    <HardDrive className="w-4 h-4" style={{ color: "var(--steel)" }} strokeWidth={1.65} />
+                    تخزين الوثائق (Drive / R2)
+                  </span>
+                </td>
+                <td>
+                  <StatusBadge tone="success" icon={<CheckCircle2 className="w-3 h-3" />}>
+                    متصل (Drive)
+                  </StatusBadge>
+                </td>
+                <td className="text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
+                  جميع الـ {DRIVE_MATERIALS.length} ملف مرتبطة مباشرة بـ Google Drive. يُنصح بتفعيل Cloudflare R2 (<span className="mono">NEXT_PUBLIC_R2_BASE_URL</span>) لتجنب رسوم الباندويدث.
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div className="arc-card rounded-2xl p-4 flex items-start gap-3">
-          <HardDrive className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "var(--c-section)" }} />
-          <div className="text-xs space-y-1">
-            <div className="font-extrabold">حالة ملفات PDF (Google Drive / R2)</div>
-            <p style={{ color: "var(--ink-muted)" }}>
-              الـ 67 ملف مربوطين حالياً بـ Google Drive مباشرة. لضمان صفر رسوم باندويدث ليلة الامتحان، يمكن نسخ الـ PDFs لاحقاً إلى Cloudflare R2 وتفعيل <code className="mono">NEXT_PUBLIC_R2_BASE_URL</code>.
-            </p>
-          </div>
-        </div>
-      </div>
+      </DataPanel>
 
-      {/* Searches & Reports */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="arc-card rounded-2xl p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <Search className="w-4 h-4" style={{ color: "var(--brand)" }} />
-            <h3 className="text-sm font-extrabold">أكثر كلمات البحث + البحث الصفري</h3>
+      {/* Search Intelligence + Issue Reports */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 pb-2 border-b" style={{ borderColor: "var(--border)" }}>
+            <Search className="w-4 h-4" style={{ color: "var(--text-muted)" }} strokeWidth={1.7} />
+            <h3 className="text-[17px] font-semibold">سجل البحث والبحث الصفري</h3>
           </div>
           {topSearches.length === 0 ? (
-            <p className="text-xs py-6 text-center" style={{ color: "var(--ink-soft)" }}>
-              جرّب البحث من الصفحة الرئيسية أو اضغط «جرّب بحث صفري للأدمن» لمشاهدة النتيجة هنا فوراً.
-            </p>
+            <EmptyState
+              icon={<Search className="w-4 h-4" strokeWidth={1.65} />}
+              title="لا توجد عمليات بحث مسجلة بعد"
+              description="نفّذ أي عملية بحث من الرئيسية أو جرب عبارة غير موجودة لرصدها هنا."
+            />
           ) : (
-            <div className="space-y-2 text-xs">
-              {topSearches.map((s) => (
-                <div
-                  key={s.q}
-                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border"
-                  style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
-                >
-                  <span className="font-bold truncate">{s.q}</span>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {s.zero && (
-                      <span className="chip-exam px-2 py-0.5 rounded-full text-[11px] font-bold">
-                        صفر نتائج!
-                      </span>
-                    )}
-                    <span className="mono chip-muted px-2 py-0.5 rounded tabular">{s.count}×</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <DataPanel className="overflow-hidden">
+              <table className="ds-table">
+                <thead>
+                  <tr>
+                    <th>عبارة البحث</th>
+                    <th>النتيجة</th>
+                    <th className="text-center">المرات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topSearches.map((s) => (
+                    <tr key={s.q}>
+                      <td className="font-medium">{s.q}</td>
+                      <td>
+                        {s.zero ? (
+                          <StatusBadge tone="danger" icon={<AlertTriangle className="w-3 h-3" />}>
+                            صفر نتائج
+                          </StatusBadge>
+                        ) : (
+                          <StatusBadge tone="success" icon={<CheckCircle2 className="w-3 h-3" />}>
+                            متوفر
+                          </StatusBadge>
+                        )}
+                      </td>
+                      <td className="mono text-center tabular">{s.count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </DataPanel>
           )}
         </div>
 
-        <div className="arc-card rounded-2xl p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <Flag className="w-4 h-4" style={{ color: "var(--c-exam)" }} />
-            <h3 className="text-sm font-extrabold">بلاغات الأخطاء من الدفعة</h3>
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 pb-2 border-b" style={{ borderColor: "var(--border)" }}>
+            <Flag className="w-4 h-4" style={{ color: "var(--text-muted)" }} strokeWidth={1.7} />
+            <h3 className="text-[17px] font-semibold">بلاغات الأخطاء والملاحظات</h3>
           </div>
           {reports.length === 0 ? (
-            <p className="text-xs py-6 text-center" style={{ color: "var(--ink-soft)" }}>
-              لا توجد بلاغات بعد. افتح أي موضوع أو ملف وأرسل بلاغ تجريبي بدون تسجيل حساب.
-            </p>
+            <EmptyState
+              icon={<Flag className="w-4 h-4" strokeWidth={1.65} />}
+              title="لا توجد بلاغات واردة"
+              description="يمكن لأي طالب إرسال بلاغ مباشر من داخل عارض الوثائق بدون تسجيل حساب."
+            />
           ) : (
-            <div className="space-y-2 text-xs">
+            <DataPanel className="divide-y">
               {reports.map((r) => (
-                <div
-                  key={r.id}
-                  className="p-3 rounded-xl border space-y-1.5"
-                  style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
-                >
+                <div key={r.id} className="p-4 space-y-2" style={{ borderColor: "var(--border)" }}>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold truncate">{r.title ?? "بلاغ أرشيفي"}</span>
+                    <span className="text-[13.5px] font-semibold truncate">{r.title ?? "ملاحظة أرشيفية"}</span>
                     <button
                       type="button"
                       onClick={() => toggleReportStatus(r.id)}
-                      className={
-                        r.status === "resolved"
-                          ? "chip-both px-2 py-0.5 rounded-full text-[11px] font-bold cursor-pointer"
-                          : r.status === "reviewing"
-                          ? "chip-section px-2 py-0.5 rounded-full text-[11px] font-bold cursor-pointer"
-                          : "chip-exam px-2 py-0.5 rounded-full text-[11px] font-bold cursor-pointer"
-                      }
+                      className="cursor-pointer"
+                      title="اضغط لتغيير حالة البلاغ"
                     >
-                      {r.status === "new" ? "جديد" : r.status === "reviewing" ? "جاري المراجعة" : "تم الحل"}
+                      {renderReportStatus(r.status)}
                     </button>
                   </div>
-                  <p style={{ color: "var(--ink-muted)" }}>{r.note}</p>
+                  <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                    {r.note}
+                  </p>
                 </div>
               ))}
-            </div>
+            </DataPanel>
           )}
         </div>
       </div>
 
-      {/* Live Stream */}
-      <div className="arc-card rounded-2xl p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+      {/* Telemetry Event Table */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b" style={{ borderColor: "var(--border)" }}>
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4" style={{ color: "var(--c-both)" }} />
-            <h3 className="text-sm font-extrabold">شريط البث المباشر للأحداث (Telemetry Stream)</h3>
+            <Activity className="w-4 h-4" style={{ color: "var(--text-muted)" }} strokeWidth={1.7} />
+            <h3 className="text-[17px] font-semibold">سجل الأحداث المباشر</h3>
           </div>
-          <span className="chip-muted mono text-[11px] px-2 py-0.5 rounded flex items-center gap-1">
-            <ShieldAlert className="w-3 h-3" /> NO PII / NO IP
-          </span>
+          <StatusBadge tone="neutral" icon={<ShieldCheck className="w-3 h-3" />}>
+            بدون PII / IP
+          </StatusBadge>
         </div>
 
-        <div className="max-h-72 overflow-y-auto divide-y text-xs" style={{ borderColor: "var(--line)" }}>
+        <DataPanel className="overflow-hidden">
           {events.length === 0 ? (
-            <p className="py-6 text-center" style={{ color: "var(--ink-soft)" }}>
-              ابدأ بالتصفح لترى الأحداث تُسجل لحظياً.
-            </p>
+            <div className="p-8 text-center text-[13px]" style={{ color: "var(--text-muted)" }}>
+              ابدأ بتصفح الصفحات لظهور الأحداث لحظياً.
+            </div>
           ) : (
-            events.slice(0, 40).map((e) => (
-              <div key={e.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="mono chip-brand px-2 py-0.5 rounded text-[11px] font-bold shrink-0">
-                    {e.event_type}
-                  </span>
-                  <span className="truncate font-semibold">{e.entity_id}</span>
-                </div>
-                <div className="mono text-[11px] flex items-center gap-2 shrink-0" style={{ color: "var(--ink-soft)" }}>
-                  <span>{e.device}</span>
-                  <span>{e.visitor_id.slice(0, 9)}</span>
-                  <span>{new Date(e.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
-                </div>
-              </div>
-            ))
+            <div className="overflow-x-auto max-h-80 overflow-y-auto">
+              <table className="ds-table min-w-[600px]">
+                <thead>
+                  <tr>
+                    <th>الحدث</th>
+                    <th>المعرّف</th>
+                    <th>الجهاز</th>
+                    <th>الزائر (مجهول)</th>
+                    <th className="text-end">الوقت</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {events.slice(0, 40).map((e) => (
+                    <tr key={e.id}>
+                      <td>
+                        <span className="mono text-[12px] font-medium" style={{ color: "var(--text-primary)" }}>
+                          {e.event_type}
+                        </span>
+                      </td>
+                      <td className="mono text-[12px] max-w-[240px] truncate" style={{ color: "var(--text-secondary)" }}>
+                        {e.entity_id}
+                      </td>
+                      <td style={{ color: "var(--text-muted)" }}>
+                        {e.device === "mobile" ? "موبايل" : "ديسكتوب"}
+                      </td>
+                      <td className="mono text-[12px]" style={{ color: "var(--text-muted)" }}>
+                        {e.visitor_id.slice(0, 9)}
+                      </td>
+                      <td className="mono text-[12px] text-end" style={{ color: "var(--text-muted)" }}>
+                        {new Date(e.created_at).toLocaleTimeString("ar-EG", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          second: "2-digit",
+                        })}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
-        </div>
+        </DataPanel>
       </div>
     </div>
   );

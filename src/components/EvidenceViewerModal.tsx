@@ -10,13 +10,19 @@ import {
   Globe,
   Upload,
   AlertTriangle,
-  ShieldCheck,
   CheckCircle2,
+  Printer,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { DriveMaterial, RecurringTopic, SubjectProfile } from "@/lib/schema";
-import { cn, formatBytes, getMaterialTypeMeta, getPriorityMeta, shortSha } from "@/lib/utils";
+import { formatBytes, getMaterialTypeMeta, shortSha } from "@/lib/utils";
 import { getVisitorId, trackEvent } from "@/lib/telemetry";
+import {
+  EpistemicTag,
+  IntegrityBadge,
+  PriorityBadge,
+  StatusBadge,
+} from "./ui/Primitives";
 
 export interface EvidenceTarget {
   kind: "material" | "topic";
@@ -80,7 +86,7 @@ export function EvidenceViewerModal({
 
   const handleSubmitReport = async () => {
     if (!target || reportNote.trim().length < 3) {
-      toast.error("اكتب ملاحظتك أولاً (3 حروف على الأقل)");
+      toast.error("اكتب ملاحظتك أولاً (3 أحرف على الأقل)");
       return;
     }
 
@@ -100,7 +106,7 @@ export function EvidenceViewerModal({
         body: JSON.stringify(payload),
       });
     } catch {
-      // keep local copy even offline
+      // keep local copy offline
     }
 
     try {
@@ -128,7 +134,7 @@ export function EvidenceViewerModal({
     });
     setReportSent(true);
     setReportNote("");
-    toast.success("وصل بلاغك لغرفة عمليات الأدمن بدون تسجيل حساب!");
+    toast.success("تم إرسال الملاحظة إلى لوحة الإدارة");
   };
 
   const activeMaterial = target?.material ?? analysisMaster;
@@ -145,201 +151,219 @@ export function EvidenceViewerModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
-          style={{ background: "rgba(2,6,14,0.74)", backdropFilter: "blur(8px)" }}
+          style={{ background: "rgba(10, 18, 28, 0.62)" }}
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.97 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="rounded-t-2xl sm:rounded-2xl w-full max-w-6xl h-[92vh] sm:h-[88vh] overflow-hidden flex flex-col border"
+            className="w-full max-w-6xl h-[94vh] sm:h-[88vh] rounded-t-[10px] sm:rounded-[8px] border overflow-hidden flex flex-col"
             style={{
-              background: "var(--bg-base)",
-              borderColor: "var(--line-strong)",
-              boxShadow: "0 30px 80px -20px rgba(0,0,0,0.8)",
+              background: "var(--bg-surface)",
+              borderColor: "var(--border-strong)",
+              boxShadow: "var(--shadow-popover)",
             }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
           >
             {/* Header */}
             <div
               className="px-4 sm:px-5 py-3 border-b flex items-center justify-between gap-3 shrink-0"
-              style={{ background: "var(--bg-surface)", borderColor: "var(--line)" }}
+              style={{ borderColor: "var(--border)", background: "var(--bg-surface)" }}
             >
-              <div className="min-w-0">
+              <div className="min-w-0 space-y-0.5">
                 <div className="flex flex-wrap items-center gap-2">
                   {target.kind === "material" && target.material ? (
-                    <span
-                      className={cn(
-                        getMaterialTypeMeta(target.material.type).chipClass,
-                        "text-xs px-2.5 py-0.5 rounded-full font-bold"
-                      )}
-                    >
+                    <StatusBadge tone={getMaterialTypeMeta(target.material.type).tone}>
                       {getMaterialTypeMeta(target.material.type).label}
-                    </span>
+                    </StatusBadge>
                   ) : target.topic ? (
-                    <span
-                      className={cn(
-                        getPriorityMeta(target.topic.priority).chipClass,
-                        "text-xs px-2.5 py-0.5 rounded-full font-bold"
-                      )}
-                    >
-                      {getPriorityMeta(target.topic.priority).label}
-                    </span>
+                    <PriorityBadge priority={target.topic.priority} />
                   ) : null}
-                  <h3 className="text-sm sm:text-base font-extrabold truncate">{title}</h3>
+                  <h3 className="text-[15px] font-semibold truncate">{title}</h3>
                 </div>
-                <p className="mono text-xs mt-0.5 truncate" style={{ color: "var(--ink-muted)" }}>
+                <p className="mono text-[11.5px] truncate" style={{ color: "var(--text-muted)" }}>
                   {target.kind === "material" && target.material
                     ? `${target.material.catalogCode} · ${target.material.folder} · ${formatBytes(target.material.sizeBytes)}${target.material.pageCount ? ` · ${target.material.pageCount}p` : ""}`
                     : `${target.subject?.code ?? ""} · ${target.subject?.nameAr ?? ""} · ANALYSIS P.${activePage}`}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-9 h-9 rounded-xl border flex items-center justify-center transition hover:scale-105 shrink-0 cursor-pointer"
-                style={{ background: "var(--bg-surface-2)", borderColor: "var(--line)" }}
-                aria-label="إغلاق"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="hidden sm:inline-flex ds-btn-ghost p-2 cursor-pointer"
+                  aria-label="طباعة الورقة"
+                  title="طباعة"
+                >
+                  <Printer className="w-4 h-4" strokeWidth={1.65} />
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="ds-btn-secondary p-2 cursor-pointer"
+                  aria-label="إغلاق عارض الوثيقة"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.7} />
+                </button>
+              </div>
             </div>
 
             {/* Mobile Toggle */}
             <div
-              className="flex md:hidden border-b text-xs font-bold shrink-0"
-              style={{ background: "var(--bg-surface-2)", borderColor: "var(--line)" }}
+              className="flex md:hidden border-b text-[13px] shrink-0"
+              style={{ borderColor: "var(--border)", background: "var(--bg-subtle)" }}
             >
               <button
                 type="button"
                 onClick={() => setMobPane("details")}
-                className="flex-1 py-2.5 cursor-pointer"
+                className="flex-1 py-2.5 border-b-2 font-medium cursor-pointer"
                 style={{
-                  borderBottom: mobPane === "details" ? "2px solid var(--brand)" : "none",
-                  color: mobPane === "details" ? "var(--brand)" : "var(--ink-muted)",
+                  borderBottomColor: mobPane === "details" ? "var(--gold)" : "transparent",
+                  color: mobPane === "details" ? "var(--text-primary)" : "var(--text-muted)",
                 }}
               >
-                التحليل والمصادر
+                البيانات والمصادر
               </button>
               <button
                 type="button"
                 onClick={() => setMobPane("pdf")}
-                className="flex-1 py-2.5 cursor-pointer"
+                className="flex-1 py-2.5 border-b-2 font-medium cursor-pointer"
                 style={{
-                  borderBottom: mobPane === "pdf" ? "2px solid var(--brand)" : "none",
-                  color: mobPane === "pdf" ? "var(--brand)" : "var(--ink-muted)",
+                  borderBottomColor: mobPane === "pdf" ? "var(--gold)" : "transparent",
+                  color: mobPane === "pdf" ? "var(--text-primary)" : "var(--text-muted)",
                 }}
               >
-                المعاينة / PDF
+                عرض الوثيقة
               </button>
             </div>
 
-            {/* Split Body */}
+            {/* Split Workspace */}
             <div className="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0 overflow-hidden">
-              {/* Right Details Pane */}
+              {/* Right Metadata Panel */}
               <div
-                className={cn(
-                  "md:col-span-5 p-4 sm:p-5 space-y-4 overflow-y-auto border-l",
-                  mobPane !== "details" && "hidden md:block"
-                )}
-                style={{ borderColor: "var(--line)" }}
+                className={`md:col-span-5 p-5 space-y-5 overflow-y-auto border-e ${mobPane !== "details" ? "hidden md:block" : ""}`}
+                style={{ borderColor: "var(--border)", background: "var(--bg-surface)" }}
               >
                 {target.kind === "topic" && target.topic && target.subject ? (
-                  <div className="space-y-3 text-xs leading-relaxed">
-                    <div
-                      className="rounded-xl p-3.5 border space-y-1.5"
-                      style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
-                    >
-                      <div className="font-extrabold" style={{ color: "var(--brand)" }}>
-                        معدل التكرار الموثّق
-                      </div>
-                      <div className="text-lg font-extrabold tabular">
-                        {target.topic.count} من {target.topic.outOf} امتحانات
-                      </div>
-                      <div className="flex flex-wrap gap-1 pt-1">
-                        {target.topic.years.map((y) => (
-                          <span key={y} className="mono chip-muted px-2 py-0.5 rounded text-[11px]">
-                            {y}
-                          </span>
-                        ))}
-                      </div>
+                  <div className="space-y-4 text-[13px]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <EpistemicTag kind="historical" />
+                      <span className="mono text-[12px]" style={{ color: "var(--text-muted)" }}>
+                        ص {target.topic.analysisPage}
+                      </span>
                     </div>
 
-                    <p className="text-sm" style={{ color: "var(--ink)" }}>
-                      {target.topic.note}
-                    </p>
+                    <dl className="divide-y border-y" style={{ borderColor: "var(--border)" }}>
+                      <div className="py-2.5 flex justify-between gap-2">
+                        <dt style={{ color: "var(--text-muted)" }}>معدل التكرار</dt>
+                        <dd className="mono font-semibold tabular">
+                          {target.topic.count} من {target.topic.outOf} امتحانات
+                        </dd>
+                      </div>
+                      <div className="py-2.5 flex justify-between gap-2">
+                        <dt style={{ color: "var(--text-muted)" }}>المادة</dt>
+                        <dd className="font-medium">
+                          {target.subject.nameAr} <span className="mono text-[11px]" style={{ color: "var(--text-muted)" }}>({target.subject.code})</span>
+                        </dd>
+                      </div>
+                      <div className="py-2.5 space-y-1.5">
+                        <dt style={{ color: "var(--text-muted)" }}>سنوات الظهور</dt>
+                        <dd className="flex flex-wrap gap-1.5">
+                          {target.topic.years.map((y) => (
+                            <span
+                              key={y}
+                              className="mono text-[11.5px] px-2 py-0.5 rounded-[4px] border"
+                              style={{ background: "var(--bg-subtle)", borderColor: "var(--border)" }}
+                            >
+                              {y}
+                            </span>
+                          ))}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    {target.topic.note && (
+                      <p className="leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                        {target.topic.note}
+                      </p>
+                    )}
 
                     {target.topic.samplePrompt && (
                       <div
-                        className="rounded-xl p-3.5 border space-y-1"
-                        style={{ background: "var(--bg-surface)", borderColor: "var(--line-strong)" }}
+                        className="p-3.5 rounded-[6px] border space-y-1"
+                        style={{ background: "var(--bg-canvas)", borderColor: "var(--border-strong)" }}
                       >
-                        <div className="font-bold text-[11px]" style={{ color: "var(--c-lecture)" }}>
-                          نص سؤال متكرر من الامتحان:
+                        <div className="text-[11.5px] font-medium" style={{ color: "var(--text-muted)" }}>
+                          صياغة أصلية موثّقة من الامتحان
                         </div>
-                        <p className="text-xs leading-relaxed" dir="auto">
+                        <p className="text-[13px] leading-relaxed" dir="auto">
                           {target.topic.samplePrompt}
                         </p>
                       </div>
                     )}
 
                     {target.topic.trap && (
-                      <div className="rounded-xl p-3.5 chip-exam flex items-start gap-2">
-                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <div
+                        className="p-3 rounded-[6px] border border-s-[3px] text-[12.5px] flex items-start gap-2"
+                        style={{
+                          background: "var(--danger-soft)",
+                          borderColor: "var(--border)",
+                          borderInlineStartColor: "var(--danger)",
+                          color: "var(--text-primary)",
+                        }}
+                      >
+                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--danger)" }} />
                         <span>
-                          <strong>فخ امتحاني متكرر:</strong> {target.topic.trap}
+                          <strong>ملاحظة خطأ شائع:</strong> {target.topic.trap}
                         </span>
                       </div>
                     )}
                   </div>
                 ) : target.material ? (
-                  <div className="space-y-3 text-xs">
-                    <div
-                      className="rounded-xl p-3.5 border space-y-2"
-                      style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span style={{ color: "var(--ink-soft)" }}>الاسم الأصلي على Drive:</span>
-                      </div>
-                      <div className="font-bold break-all" dir="auto">
-                        {target.material.originalName}
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 pt-2 border-t" style={{ borderColor: "var(--line)" }}>
-                        <div>
-                          <div style={{ color: "var(--ink-soft)" }}>الحجم</div>
-                          <div className="mono font-bold">{formatBytes(target.material.sizeBytes)}</div>
-                        </div>
-                        <div>
-                          <div style={{ color: "var(--ink-soft)" }}>عدد الصفحات</div>
-                          <div className="mono font-bold">{target.material.pageCount ?? "غير مفحوص"}</div>
-                        </div>
-                      </div>
-                    </div>
+                  <div className="space-y-4 text-[13px]">
+                    <IntegrityBadge verified={!!target.material.sha256} />
 
-                    {target.material.sha256 ? (
-                      <div className="rounded-xl p-3 chip-both space-y-1">
-                        <div className="font-bold flex items-center gap-1.5">
-                          <ShieldCheck className="w-4 h-4" /> ملف موثّق ببصمة SHA-256
-                        </div>
-                        <div className="mono text-[11px] break-all opacity-90">
-                          {target.material.sha256}
-                        </div>
+                    <dl className="divide-y border-y" style={{ borderColor: "var(--border)" }}>
+                      <div className="py-2.5 space-y-1">
+                        <dt className="text-[12px]" style={{ color: "var(--text-muted)" }}>الاسم الأصلي على Drive</dt>
+                        <dd className="font-medium break-all" dir="auto">{target.material.originalName}</dd>
                       </div>
-                    ) : (
-                      <div className="rounded-xl p-3 chip-muted">
-                        مرتبط مباشرة بـ Google Drive (ID: <code className="mono">{target.material.driveId.slice(0, 12)}…</code>).
+                      <div className="py-2.5 flex justify-between">
+                        <dt style={{ color: "var(--text-muted)" }}>المجموعة</dt>
+                        <dd className="font-medium">{target.material.folder}</dd>
                       </div>
-                    )}
+                      <div className="py-2.5 flex justify-between">
+                        <dt style={{ color: "var(--text-muted)" }}>الحجم</dt>
+                        <dd className="mono tabular">{formatBytes(target.material.sizeBytes)}</dd>
+                      </div>
+                      <div className="py-2.5 flex justify-between">
+                        <dt style={{ color: "var(--text-muted)" }}>عدد الصفحات</dt>
+                        <dd className="mono tabular">{target.material.pageCount ?? "غير مفحوص"}</dd>
+                      </div>
+                      {target.material.sha256 && (
+                        <div className="py-2.5 space-y-1">
+                          <dt className="text-[12px]" style={{ color: "var(--text-muted)" }}>بصمة SHA-256</dt>
+                          <dd className="mono text-[11px] break-all" style={{ color: "var(--text-secondary)" }}>
+                            {target.material.sha256}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
                   </div>
                 ) : null}
 
-                {/* Tri-Link Jump */}
-                <div className="pt-3 border-t space-y-2" style={{ borderColor: "var(--line)" }}>
-                  <p className="text-xs font-extrabold" style={{ color: "var(--brand)" }}>
-                    روابط التوثيق المباشرة
-                  </p>
+                {/* Source Reference Links */}
+                <div className="space-y-2 pt-2">
+                  <div className="text-[12px] font-semibold" style={{ color: "var(--text-muted)" }}>
+                    المصادر والروابط المرجعية
+                  </div>
                   {analysisMaster && (
                     <button
                       type="button"
@@ -348,11 +372,12 @@ export function EvidenceViewerModal({
                         onJumpToMaterial(analysisMaster, activePage);
                         setViewerMode("drive");
                       }}
-                      className="w-full text-right px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition hover:border-amber-400/50 cursor-pointer"
-                      style={{ background: "var(--bg-surface)", borderColor: "var(--line)" }}
+                      className="w-full ds-btn-secondary px-3 py-2 text-[12.5px] font-medium flex items-center justify-between gap-2 cursor-pointer"
                     >
-                      <span>الملف التحليلي الشامل (55 ص)</span>
-                      <span className="mono chip-both px-2 py-0.5 rounded">ص {activePage}</span>
+                      <span>التقرير التحليلي الشامل (55 ص)</span>
+                      <span className="mono text-[11.5px]" style={{ color: "var(--gold-deep)" }}>
+                        ص {activePage}
+                      </span>
                     </button>
                   )}
                   {activeMaterial && (
@@ -360,125 +385,120 @@ export function EvidenceViewerModal({
                       href={activeMaterial.driveViewUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition hover:opacity-90"
-                      style={{ background: "var(--bg-surface-2)", borderColor: "var(--line)" }}
+                      className="w-full ds-btn-secondary px-3 py-2 text-[12.5px] font-medium flex items-center justify-between gap-2"
                     >
-                      <span>فتح الملف الأصلي على Google Drive</span>
-                      <ExternalLink className="w-3.5 h-3.5" style={{ color: "var(--brand)" }} />
+                      <span>فتح الوثيقة الأصلية على Google Drive</span>
+                      <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.65} />
                     </a>
                   )}
                 </div>
 
-                {/* Anonymous Issue Report */}
-                <div className="pt-3 border-t space-y-2" style={{ borderColor: "var(--line)" }}>
+                {/* Anonymous Issue Reporter */}
+                <div className="pt-4 border-t space-y-2.5" style={{ borderColor: "var(--border)" }}>
                   <button
                     type="button"
                     onClick={() => setReportOpen((v) => !v)}
-                    className="px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                    style={{ background: "var(--bg-surface)", borderColor: "var(--line)" }}
+                    className="ds-btn-ghost px-2.5 py-1.5 text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                    style={{ color: "var(--danger)" }}
                   >
-                    <Flag className="w-3.5 h-3.5" style={{ color: "var(--c-exam)" }} />
-                    بلّغ عن خطأ أو رابط (بدون تسجيل)
+                    <Flag className="w-3.5 h-3.5" strokeWidth={1.65} /> الإبلاغ عن خطأ أو رابط معطّل
                   </button>
 
                   {reportOpen && !reportSent && (
                     <div className="space-y-2 pt-1">
                       <select
+                        aria-label="نوع البلاغ"
                         value={reportCategory}
                         onChange={(e) =>
                           setReportCategory(
                             e.target.value as "broken_link" | "wrong_data" | "missing_file" | "typo" | "other"
                           )
                         }
-                        className="arc-input w-full rounded-xl px-3 py-1.5 text-xs font-bold"
+                        className="ds-input w-full px-3 py-1.5 text-[12.5px]"
                       >
-                        <option value="wrong_data">رقم أو معلومة محتاجة تصحيح</option>
+                        <option value="wrong_data">معلومة أو رقم يحتاج مراجعة</option>
                         <option value="broken_link">الرابط لا يفتح</option>
                         <option value="missing_file">ملف أو صفحة ناقصة</option>
-                        <option value="typo">خطأ إملائي</option>
+                        <option value="typo">خطأ لغوي</option>
                         <option value="other">ملاحظة أخرى</option>
                       </select>
                       <textarea
                         rows={3}
                         value={reportNote}
                         onChange={(e) => setReportNote(e.target.value)}
-                        placeholder="اكتب ملاحظتك بسرعة..."
-                        className="arc-input w-full rounded-xl p-2.5 text-xs"
+                        placeholder="اكتب وصفاً مختصراً للملاحظة..."
+                        className="ds-input w-full p-2.5 text-[12.5px]"
                       />
                       <button
                         type="button"
                         onClick={handleSubmitReport}
-                        className="px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer"
-                        style={{ background: "var(--brand)", color: "var(--brand-ink)" }}
+                        className="ds-btn-primary px-4 py-1.5 text-[12.5px] font-medium cursor-pointer"
                       >
-                        إرسال لغرفة عمليات الأدمن
+                        إرسال الملاحظة
                       </button>
                     </div>
                   )}
 
                   {reportSent && (
-                    <div className="text-xs font-bold flex items-center gap-1.5" style={{ color: "var(--c-both)" }}>
-                      <CheckCircle2 className="w-4 h-4" /> وصل البلاغ فوراً لتبويب غرفة عمليات الأدمن!
+                    <div className="text-[12.5px] font-medium flex items-center gap-1.5" style={{ color: "var(--success)" }}>
+                      <CheckCircle2 className="w-4 h-4" /> تم تسجيل البلاغ في لوحة الإدارة.
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Left Viewer Pane */}
+              {/* Left Document Surface */}
               <div
-                className={cn(
-                  "md:col-span-7 flex flex-col p-4 gap-3 min-h-0 overflow-hidden",
-                  mobPane !== "pdf" && "hidden md:flex"
-                )}
-                style={{ background: "var(--bg-deep)" }}
+                className={`md:col-span-7 flex flex-col p-4 gap-3 min-h-0 overflow-hidden ${mobPane !== "pdf" ? "hidden md:flex" : ""}`}
+                style={{ background: "var(--bg-canvas)" }}
               >
-                {/* Mode switcher */}
                 <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
                   <div
-                    className="flex items-center gap-1 p-1 rounded-xl border text-xs font-bold"
-                    style={{ background: "var(--bg-surface)", borderColor: "var(--line)" }}
+                    className="flex rounded-[6px] border overflow-hidden text-[12px]"
+                    style={{ borderColor: "var(--border-strong)", background: "var(--bg-surface)" }}
                   >
                     <button
                       type="button"
                       onClick={() => setViewerMode("sheet")}
-                      className="px-2.5 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 font-medium inline-flex items-center gap-1.5 cursor-pointer"
                       style={{
-                        background: viewerMode === "sheet" ? "var(--brand)" : "transparent",
-                        color: viewerMode === "sheet" ? "var(--brand-ink)" : "var(--ink-muted)",
+                        background: viewerMode === "sheet" ? "var(--action)" : "transparent",
+                        color: viewerMode === "sheet" ? "var(--text-on-action)" : "var(--text-secondary)",
                       }}
                     >
-                      <FileText className="w-3.5 h-3.5" /> ورقة الدليل
+                      <FileText className="w-3.5 h-3.5" strokeWidth={1.65} /> ورقة التوثيق
                     </button>
                     <button
                       type="button"
                       onClick={() => setViewerMode("drive")}
-                      className="px-2.5 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 font-medium inline-flex items-center gap-1.5 border-s cursor-pointer"
                       style={{
-                        background: viewerMode === "drive" ? "var(--brand)" : "transparent",
-                        color: viewerMode === "drive" ? "var(--brand-ink)" : "var(--ink-muted)",
+                        borderColor: "var(--border-strong)",
+                        background: viewerMode === "drive" ? "var(--action)" : "transparent",
+                        color: viewerMode === "drive" ? "var(--text-on-action)" : "var(--text-secondary)",
                       }}
                     >
-                      <Globe className="w-3.5 h-3.5" /> معاينة Drive
+                      <Globe className="w-3.5 h-3.5" strokeWidth={1.65} /> معاينة Drive
                     </button>
                     <label
-                      className="px-2.5 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 font-medium inline-flex items-center gap-1.5 border-s cursor-pointer"
                       style={{
-                        background: viewerMode === "local" ? "var(--brand)" : "transparent",
-                        color: viewerMode === "local" ? "var(--brand-ink)" : "var(--ink-muted)",
+                        borderColor: "var(--border-strong)",
+                        background: viewerMode === "local" ? "var(--action)" : "transparent",
+                        color: viewerMode === "local" ? "var(--text-on-action)" : "var(--text-secondary)",
                       }}
                     >
-                      <Upload className="w-3.5 h-3.5" /> PDF من جهازك
+                      <Upload className="w-3.5 h-3.5" strokeWidth={1.65} /> PDF محلي
                       <input type="file" accept="application/pdf" onChange={handleLocalFile} className="hidden" />
                     </label>
                   </div>
 
-                  <span className="chip-brand mono text-xs px-2.5 py-1 rounded font-bold">
+                  <span className="mono text-[12px] px-2.5 py-1 rounded-[4px] border" style={{ background: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-secondary)" }}>
                     PAGE {activePage}
                   </span>
                 </div>
 
-                {/* Viewer Surface */}
-                <div className="flex-1 min-h-0 rounded-2xl overflow-hidden paper-doc flex flex-col">
+                <div className="flex-1 min-h-0 rounded-[6px] overflow-hidden ds-paper flex flex-col">
                   {viewerMode === "drive" && activeMaterial ? (
                     <div className="flex-1 flex flex-col min-h-0">
                       <iframe
@@ -488,18 +508,18 @@ export function EvidenceViewerModal({
                         allow="autoplay"
                       />
                       <div
-                        className="px-3 py-2 text-[11px] border-t flex items-center justify-between gap-2 shrink-0"
-                        style={{ background: "var(--bg-surface)", borderColor: "var(--line)", color: "var(--ink-muted)" }}
+                        className="px-3 py-2 text-[11.5px] border-t flex items-center justify-between gap-2 shrink-0"
+                        style={{ background: "var(--bg-subtle)", borderColor: "var(--border)", color: "var(--text-muted)" }}
                       >
-                        <span>إذا لم تظهر المعاينة بسبب صلاحيات Google Drive، اجعل مشاركة المجلد «أي شخص لديه الرابط» أو افتحه مباشرة.</span>
+                        <span>إذا لم تظهر المعاينة، فعّل مشاركة المجلد «أي شخص لديه الرابط» أو افتح الوثيقة مباشرة.</span>
                         <a
                           href={activeMaterial.driveViewUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-bold whitespace-nowrap"
-                          style={{ color: "var(--brand)" }}
+                          className="font-semibold whitespace-nowrap underline underline-offset-2"
+                          style={{ color: "var(--text-primary)" }}
                         >
-                          فتح مباشر ↗
+                          فتح مباشر
                         </a>
                       </div>
                     </div>
@@ -510,84 +530,72 @@ export function EvidenceViewerModal({
                       title={localPdfName ?? "Local PDF"}
                     />
                   ) : (
-                    <div className="p-5 sm:p-7 overflow-y-auto space-y-5 flex-1">
-                      <div className="flex items-start justify-between gap-3 border-b pb-4" style={{ borderColor: "var(--line)" }}>
-                        <div>
-                          <div className="mono text-xs" style={{ color: "var(--brand)" }}>
-                            HIET KING MARRIOTT · EVIDENCE DOSSIER
+                    <div className="p-6 sm:p-8 overflow-y-auto space-y-5 flex-1">
+                      <div className="flex items-start justify-between gap-3 border-b pb-4" style={{ borderColor: "var(--border)" }}>
+                        <div className="space-y-1">
+                          <div className="mono text-[11px] tracking-wide" style={{ color: "var(--gold-deep)" }}>
+                            HIET KING MARRIOTT · ARCHIVAL RECORD
                           </div>
-                          <h4 className="text-lg font-extrabold mt-1">{title}</h4>
+                          <h4 className="text-[19px] font-semibold">{title}</h4>
                         </div>
-                        <span className="stamp text-xs font-extrabold px-2.5 py-0.5 rounded shrink-0">
-                          VERIFIED
-                        </span>
+                        <IntegrityBadge verified={!!activeMaterial?.sha256} />
                       </div>
 
                       {target.kind === "topic" && target.topic && target.subject ? (
-                        <div className="space-y-4 text-sm leading-relaxed">
+                        <div className="space-y-5 text-[14px] leading-relaxed">
                           <div
-                            className="p-4 rounded-xl border-r-4"
+                            className="p-4 rounded-[6px] border border-s-[3px]"
                             style={{
-                              background: "var(--c-exam-bg)",
-                              borderColor: "var(--c-exam)",
+                              background: "var(--bg-canvas)",
+                              borderColor: "var(--border)",
+                              borderInlineStartColor: "var(--gold)",
                             }}
                           >
-                            <div className="text-xs font-bold mb-1" style={{ color: "var(--c-exam)" }}>
-                              المقتطف الموثّق من صفحة {target.topic.analysisPage}
+                            <div className="text-[12px] font-medium mb-1.5" style={{ color: "var(--text-muted)" }}>
+                              النص المرجعي الموثّق (ص {target.topic.analysisPage})
                             </div>
-                            <p dir="auto" className="text-sm font-medium">
-                              {target.topic.samplePrompt ?? target.topic.note}
-                            </p>
+                            <p dir="auto">{target.topic.samplePrompt ?? target.topic.note}</p>
                           </div>
 
-                          <div className="space-y-2 text-xs" style={{ color: "var(--ink-muted)" }}>
-                            <div className="font-bold" style={{ color: "var(--ink)" }}>
-                              توزيع الظهور عبر السنوات:
+                          <div className="space-y-2">
+                            <div className="text-[12.5px] font-semibold" style={{ color: "var(--text-primary)" }}>
+                              السجل الزمني للظهور
                             </div>
                             <div className="flex flex-wrap gap-2">
                               {Object.entries(target.topic.yearMatrix).map(([y, lvl]) => (
-                                <span
+                                <StatusBadge
                                   key={y}
-                                  className={cn(
-                                    "mono px-2.5 py-1 rounded-lg font-bold",
-                                    lvl === 3
-                                      ? "chip-exam"
-                                      : lvl === 2
-                                      ? "chip-brand"
-                                      : lvl === 1
-                                      ? "chip-lecture"
-                                      : "chip-muted"
-                                  )}
+                                  tone={lvl === 3 ? "danger" : lvl === 2 ? "gold" : lvl === 1 ? "steel" : "neutral"}
                                 >
-                                  {y}: {lvl === 0 ? "غائب" : lvl === 1 ? "ظهر" : lvl === 2 ? "محوري" : "نصاً"}
-                                </span>
+                                  <span className="mono">{y}</span>: {lvl === 0 ? "غائب" : lvl === 1 ? "ظهر" : lvl === 2 ? "محوري" : "حرفي"}
+                                </StatusBadge>
                               ))}
                             </div>
                           </div>
 
-                          <div className="pt-3 border-t text-xs" style={{ borderColor: "var(--line)", color: "var(--ink-soft)" }}>
-                            المرجع الأساسي: <strong>{target.subject.nameAr}</strong> ({target.subject.code}) — التقرير التحليلي صفحة <strong>{target.topic.analysisPage}</strong>. يمكنك التبديل بالأعلى إلى <strong>معاينة Drive</strong> أو اختيار ملف PDF من جهازك للقفز مباشرة إلى الصفحة.
-                          </div>
+                          <p className="text-[12.5px] pt-3 border-t" style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}>
+                            الوثائق الأصلية لا يتم تعديل نصوصها أو رسوماتها. بدّل إلى <strong>معاينة Drive</strong> أو <strong>PDF محلي</strong> لعرض الصفحة الأصلية مباشرة.
+                          </p>
                         </div>
                       ) : activeMaterial ? (
-                        <div className="space-y-4 text-sm">
-                          <p style={{ color: "var(--ink-muted)" }}>
-                            هذا الملف مفهرس في الأرشيف الحقيقي بكود{" "}
-                            <code className="mono font-bold" style={{ color: "var(--brand)" }}>
+                        <div className="space-y-4 text-[14px]">
+                          <p style={{ color: "var(--text-secondary)" }}>
+                            وثيقة مفهرسة بكود{" "}
+                            <span className="mono font-semibold" style={{ color: "var(--text-primary)" }}>
                               {activeMaterial.catalogCode}
-                            </code>
-                            . اضغط على تبويب <strong>معاينة Drive</strong> لعرضه مباشرة أو افتح نسختك المحلية عبر <strong>PDF من جهازك</strong>.
+                            </span>
+                            . يمكنك استعراضها عبر <strong>معاينة Drive</strong> أو فتح نسختك المحلية عبر <strong>PDF محلي</strong> مع الانتقال المباشر للصفحة.
                           </p>
-                          <div className="grid grid-cols-2 gap-3 text-xs">
-                            <div className="p-3 rounded-xl border" style={{ background: "var(--bg-surface)", borderColor: "var(--line)" }}>
-                              <div style={{ color: "var(--ink-soft)" }}>المجلد</div>
-                              <div className="font-bold mt-0.5">{activeMaterial.folder}</div>
+                          <dl className="divide-y border-y text-[13px]" style={{ borderColor: "var(--border)" }}>
+                            <div className="py-2.5 flex justify-between">
+                              <dt style={{ color: "var(--text-muted)" }}>المجموعة</dt>
+                              <dd className="font-medium">{activeMaterial.folder}</dd>
                             </div>
-                            <div className="p-3 rounded-xl border" style={{ background: "var(--bg-surface)", borderColor: "var(--line)" }}>
-                              <div style={{ color: "var(--ink-soft)" }}>البصمة الرقمية</div>
-                              <div className="mono font-bold mt-0.5">{shortSha(activeMaterial.sha256)}</div>
+                            <div className="py-2.5 flex justify-between">
+                              <dt style={{ color: "var(--text-muted)" }}>البصمة الرقمية</dt>
+                              <dd className="mono">{shortSha(activeMaterial.sha256)}</dd>
                             </div>
-                          </div>
+                          </dl>
                         </div>
                       ) : null}
                     </div>

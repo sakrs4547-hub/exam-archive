@@ -6,12 +6,13 @@ import {
   BookOpen,
   Copy,
   Check,
-  CopyCheck,
   ExternalLink,
   Eye,
   FileText,
-  Sparkles,
   UserCheck,
+  Sparkles,
+  History,
+  MinusCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -20,7 +21,16 @@ import {
   getMaterialsForSubject,
 } from "@/data/analysis-data";
 import type { DriveMaterial, RecurringTopic, SubjectProfile } from "@/lib/schema";
-import { cn, formatBytes, getMaterialTypeMeta, getPriorityMeta } from "@/lib/utils";
+import { formatBytes, getMaterialTypeMeta } from "@/lib/utils";
+import {
+  DataPanel,
+  DocThumbnail,
+  EpistemicTag,
+  InlineNotice,
+  PriorityBadge,
+  SectionHeader,
+  StatusBadge,
+} from "./ui/Primitives";
 
 interface SubjectDossiersViewProps {
   selectedSubjectId: string;
@@ -42,14 +52,6 @@ export function SubjectDossiersView({
     [selectedSubjectId]
   );
 
-  const copySummary = () => {
-    const text = `ملخص سريع — ${subject.nameAr} (${subject.code})\nالممتحن: ${subject.examiners}\nأهم نقاط المذاكرة (80/20): ${subject.examNightFocus}\nالتوقع: ${subject.predictionNext}\nمن منصة المَرصَد الأكاديمي — كينج مريوط`;
-    navigator.clipboard?.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-    toast.success("اتنسخت الرسالة — ابعتها لزمايلك على واتساب!");
-  };
-
   const analysisMaster = useMemo(
     () => DRIVE_MATERIALS.find((m) => m.type === "analysis"),
     []
@@ -60,280 +62,307 @@ export function SubjectDossiersView({
     [subject.id]
   );
 
+  const copySummary = () => {
+    const text = `ملخص سريع — ${subject.nameAr} (${subject.code})\nالممتحنون: ${subject.examiners}\nأولوية المذاكرة (80/20): ${subject.examNightFocus}\nاستنتاج تحليلي (غير مؤكد): ${subject.predictionNext}\nمن منصة المَرصَد الأكاديمي — كينج مريوط`;
+    navigator.clipboard?.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+    toast.success("تم نسخ الملخص لمشاركته مع الزملاء");
+  };
+
   return (
-    <div className="space-y-5">
-      {/* Subject Selector Strip */}
-      <div className="arc-card rounded-2xl p-3 flex items-center lg:flex-wrap gap-2 overflow-x-auto lg:overflow-visible no-scrollbar">
+    <div className="space-y-8">
+      <SectionHeader
+        eyebrow="COURSE MONOGRAPHS"
+        title="ملفات المواد الدراسية"
+        description="ملف تحليلي متكامل لكل مادة يشمل هيئة الامتحان، توزيع الدرجات عبر السنوات، الموضوعات المتكررة، والوثائق الأصلية."
+      />
+
+      {/* Subject Index Strip — wraps cleanly on desktop, scrolls on mobile */}
+      <div
+        className="flex items-center lg:flex-wrap gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar pb-2 border-b"
+        style={{ borderColor: "var(--border)" }}
+        role="tablist"
+        aria-label="اختيار المادة الدراسية"
+      >
         {SUBJECTS.map((s) => {
           const active = s.id === subject.id;
           return (
             <button
               key={s.id}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => onSelectSubject(s.id)}
-              className={cn(
-                "px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition shrink-0 cursor-pointer flex items-center gap-1.5",
-                active ? "chip-brand" : "chip-muted hover:opacity-90"
-              )}
-              style={
-                active
-                  ? {
-                      background: "var(--brand)",
-                      color: "var(--brand-ink)",
-                      borderColor: "var(--brand)",
-                    }
-                  : undefined
-              }
+              className="px-3 py-1.5 rounded-[6px] border text-[13px] whitespace-nowrap transition-colors shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+              style={{
+                background: active ? "var(--action)" : "var(--bg-surface)",
+                borderColor: active ? "var(--action)" : "var(--border)",
+                color: active ? "var(--text-on-action)" : "var(--text-secondary)",
+                fontWeight: active ? 600 : 400,
+              }}
             >
               <span>{s.nameAr}</span>
-              <span className="mono text-[11px] opacity-80">{s.code}</span>
+              <span className="mono text-[11px] opacity-75">{s.code}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Subject Dossier Hero */}
-      <div className="arc-card rounded-2xl p-5 sm:p-6 space-y-4 relative overflow-hidden">
-        <div
-          className="h-1 w-full absolute top-0 left-0 right-0"
-          style={{ background: `var(--c-${subject.colorKey})` }}
-        />
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="mono chip-brand px-2.5 py-0.5 rounded-full font-bold">
+      {/* Monograph Header */}
+      <DataPanel className="p-6 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-5">
+          <div className="space-y-2.5 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mono text-[12px] font-semibold px-2 py-0.5 rounded-[4px] border" style={{ background: "var(--bg-subtle)", borderColor: "var(--border-strong)", color: "var(--text-primary)" }}>
                 {subject.code}
               </span>
               {subject.oldCode && (
-                <span className="mono chip-section px-2.5 py-0.5 rounded-full font-bold">
-                  سابقاً: {subject.oldCode}
-                </span>
+                <StatusBadge tone="gold" icon={<History className="w-3 h-3" />}>
+                  سابقاً: <span className="mono">{subject.oldCode}</span>
+                </StatusBadge>
               )}
-              <span className="chip-both px-2.5 py-0.5 rounded-full font-bold">
+              <StatusBadge tone="steel">
                 {subject.analyzedExams} امتحانات محلّلة
-              </span>
-              <span className="chip-muted mono px-2.5 py-0.5 rounded-full">
-                ص {subject.analysisPageStart}–{subject.analysisPageEnd} من التقرير
+              </StatusBadge>
+              <span className="mono text-[12px]" style={{ color: "var(--text-muted)" }}>
+                ANALYSIS P.{subject.analysisPageStart}–{subject.analysisPageEnd}
               </span>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-extrabold">
-              {subject.nameAr}{" "}
-              <span className="text-sm font-semibold mono" style={{ color: "var(--ink-soft)" }}>
-                · {subject.nameEn}
-              </span>
-            </h2>
+            <div className="space-y-1">
+              <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-tight leading-snug">
+                {subject.nameAr}
+              </h2>
+              <p className="ltr-inline text-[14px]" style={{ color: "var(--text-muted)" }}>
+                {subject.nameEn}
+              </p>
+            </div>
 
-            <p className="text-xs sm:text-sm flex items-center gap-2" style={{ color: "var(--ink-muted)" }}>
-              <UserCheck className="w-4 h-4 shrink-0" style={{ color: "var(--brand)" }} />
+            <div className="flex items-center gap-2 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+              <UserCheck className="w-4 h-4 shrink-0" style={{ color: "var(--text-muted)" }} strokeWidth={1.65} />
               <span>الممتحنون: {subject.examiners}</span>
-            </p>
+            </div>
           </div>
 
-          <div className="flex flex-col sm:items-end gap-2">
+          <div className="flex flex-col sm:items-end gap-2.5">
             <div
-              className="rounded-xl px-4 py-2.5 border text-center"
-              style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
+              className="px-4 py-2.5 rounded-[6px] border text-center min-w-[116px]"
+              style={{ background: "var(--bg-subtle)", borderColor: "var(--border)" }}
             >
-              <div className="text-xs" style={{ color: "var(--ink-soft)" }}>
+              <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                 الدرجة الكلية
               </div>
-              <div className="text-2xl font-extrabold tabular" style={{ color: "var(--brand)" }}>
+              <div className="mono text-[24px] font-semibold tabular leading-tight" style={{ color: "var(--text-primary)" }}>
                 {subject.latestMarks}
                 {subject.previousMarks !== subject.latestMarks && (
-                  <span className="text-xs line-through mr-1.5" style={{ color: "var(--ink-soft)" }}>
+                  <span className="text-[12px] line-through ms-1.5 font-normal" style={{ color: "var(--text-muted)" }}>
                     {subject.previousMarks}
                   </span>
                 )}
               </div>
             </div>
-            {analysisMaster && (
+            <div className="flex flex-wrap gap-2">
+              {analysisMaster && (
+                <button
+                  type="button"
+                  onClick={() => onOpenMaterial(analysisMaster, subject.analysisPageStart)}
+                  className="ds-btn-primary px-3 py-1.5 text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5" strokeWidth={1.7} /> ص {subject.analysisPageStart} من التقرير
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => onOpenMaterial(analysisMaster, subject.analysisPageStart)}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold chip-brand inline-flex items-center gap-1.5 cursor-pointer"
+                onClick={copySummary}
+                className="ds-btn-secondary px-3 py-1.5 text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <FileText className="w-3.5 h-3.5" /> افتح ص {subject.analysisPageStart} من التقرير
+                {copied ? (
+                  <Check className="w-3.5 h-3.5" style={{ color: "var(--success)" }} strokeWidth={1.8} />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" strokeWidth={1.65} />
+                )}
+                نسخ الملخص
               </button>
-            )}
-            <button
-              type="button"
-              onClick={copySummary}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 cursor-pointer"
-              style={{ background: "var(--bg-surface-2)", borderColor: "var(--line)", color: "var(--ink)" }}
-            >
-              {copied ? (
-                <Check className="w-3.5 h-3.5" style={{ color: "var(--c-both)" }} />
-              ) : (
-                <Copy className="w-3.5 h-3.5" style={{ color: "var(--brand)" }} />
-              )}
-              رسالة لزمايلك
-            </button>
+            </div>
           </div>
         </div>
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
-          <div className="rounded-xl p-3.5 border space-y-1" style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}>
-            <div className="text-xs font-bold" style={{ color: "var(--c-exam)" }}>
-              أولوية ليلة الامتحان (80/20)
+        {/* 3-Column Editorial Briefs */}
+        <div
+          className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-5 border-t text-[13px] leading-relaxed"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold" style={{ color: "var(--text-primary)" }}>
+                أولوية المراجعة (80/20)
+              </span>
+              <EpistemicTag kind="calculated" />
             </div>
-            <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              {subject.examNightFocus}
-            </p>
+            <p style={{ color: "var(--text-secondary)" }}>{subject.examNightFocus}</p>
           </div>
-          <div className="rounded-xl p-3.5 border space-y-1" style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}>
-            <div className="text-xs font-bold" style={{ color: "var(--c-lecture)" }}>
-              التغيّر عبر السنين
+
+          <div className="space-y-2 md:border-s md:ps-6" style={{ borderColor: "var(--border)" }}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold" style={{ color: "var(--text-primary)" }}>
+                مسار التغيّر عبر السنوات
+              </span>
+              <EpistemicTag kind="historical" />
             </div>
-            <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              {subject.shiftSummary}
-            </p>
+            <p style={{ color: "var(--text-secondary)" }}>{subject.shiftSummary}</p>
           </div>
-          <div className="rounded-xl p-3.5 border space-y-1" style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}>
-            <div className="text-xs font-bold inline-flex items-center gap-1" style={{ color: "var(--c-both)" }}>
-              <Sparkles className="w-3.5 h-3.5" /> التوقع للامتحان القادم
+
+          <div className="space-y-2 md:border-s md:ps-6" style={{ borderColor: "var(--border)" }}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold" style={{ color: "var(--text-primary)" }}>
+                مؤشر الامتحان القادم
+              </span>
+              <EpistemicTag kind="inferred" />
             </div>
-            <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              {subject.predictionNext}
-            </p>
+            <p style={{ color: "var(--text-secondary)" }}>{subject.predictionNext}</p>
           </div>
         </div>
 
         {subject.supplement2019 && (
-          <div className="rounded-xl px-4 py-2.5 text-xs chip-section flex items-start gap-2">
-            <BookOpen className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>
-              <strong>ملحق 2019:</strong> {subject.supplement2019}
-            </span>
-          </div>
+          <InlineNotice tone="gold" icon={<BookOpen className="w-4 h-4" strokeWidth={1.65} />}>
+            <strong>ملحق 2019:</strong> {subject.supplement2019}
+          </InlineNotice>
         )}
-      </div>
+      </DataPanel>
 
-      {/* Topics + Verbatim Repeats */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 arc-card rounded-2xl p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-extrabold">الموضوعات المرتبة بالتكرار</h3>
-            <span className="mono text-xs chip-muted px-2 py-0.5 rounded">
+      {/* Recurring Topics Ledger + Verbatim Repeats */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b" style={{ borderColor: "var(--border)" }}>
+            <h3 className="text-[18px] font-semibold">الموضوعات مرتّبة بالتكرار</h3>
+            <span className="mono text-[12px]" style={{ color: "var(--text-muted)" }}>
               {subject.topics.length} موضوع
             </span>
           </div>
 
-          <div className="space-y-2.5">
+          <DataPanel className="divide-y" >
             {subject.topics.map((t) => {
-              const pMeta = getPriorityMeta(t.priority);
               const pct = Math.round((t.count / t.outOf) * 100);
               return (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => onOpenTopicEvidence(t, subject)}
-                  className="w-full text-right rounded-xl p-3.5 border transition hover:border-amber-400/50 space-y-2 cursor-pointer"
-                  style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
+                  className="w-full text-start p-4 space-y-2 transition-colors hover:bg-[var(--bg-subtle)]/55 cursor-pointer block"
+                  style={{ borderColor: "var(--border)" }}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-extrabold">{t.title}</span>
-                    <div className="flex items-center gap-1.5">
+                    <span className="text-[14.5px] font-semibold" style={{ color: "var(--text-primary)" }}>
+                      {t.title}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {t.syllabusStatus === "new_2026" && (
-                        <span className="chip-lecture text-[11px] px-2 py-0.5 rounded-full font-bold">
+                        <StatusBadge tone="steel" icon={<Sparkles className="w-3 h-3" />}>
                           جديد 2026
-                        </span>
+                        </StatusBadge>
                       )}
                       {t.syllabusStatus === "returned_2019" && (
-                        <span className="chip-section text-[11px] px-2 py-0.5 rounded-full font-bold">
+                        <StatusBadge tone="gold" icon={<History className="w-3 h-3" />}>
                           عاد من 2019
-                        </span>
+                        </StatusBadge>
                       )}
                       {t.syllabusStatus === "deprecated" && (
-                        <span className="chip-muted text-[11px] px-2 py-0.5 rounded-full font-bold">
-                          اختفى/ملغى
-                        </span>
+                        <StatusBadge tone="neutral" icon={<MinusCircle className="w-3 h-3" />}>
+                          اختفى / ملغى
+                        </StatusBadge>
                       )}
-                      <span className={cn(pMeta.chipClass, "text-[11px] px-2 py-0.5 rounded-full font-bold")}>
-                        {pMeta.label}
-                      </span>
+                      <PriorityBadge priority={t.priority} />
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div
-                      className="flex-1 h-2 rounded-full overflow-hidden"
-                      style={{ background: "var(--bg-surface-3)" }}
-                    >
+                    <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--bg-subtle)" }}>
                       <div
                         className="h-full rounded-full"
                         style={{
                           width: `${pct}%`,
                           background:
                             t.priority === "guaranteed"
-                              ? "var(--c-exam)"
+                              ? "var(--danger)"
                               : t.priority === "high"
-                              ? "var(--c-section)"
-                              : "var(--c-lecture)",
+                              ? "var(--gold)"
+                              : "var(--steel)",
                         }}
                       />
                     </div>
-                    <span className="mono text-xs font-extrabold tabular shrink-0" style={{ color: "var(--brand)" }}>
+                    <span className="mono text-[12px] font-medium tabular shrink-0" style={{ color: "var(--text-secondary)" }}>
                       {t.count}/{t.outOf} ({pct}%)
                     </span>
                   </div>
 
-                  <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                    {t.note}
-                  </p>
+                  {t.note && (
+                    <p className="text-[13px]" style={{ color: "var(--text-muted)" }}>
+                      {t.note}
+                    </p>
+                  )}
+
                   {t.trap && (
-                    <div className="text-[11px] flex items-center gap-1.5" style={{ color: "var(--c-exam)" }}>
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      <span>فخ متكرر: {t.trap}</span>
+                    <div className="text-[12px] flex items-center gap-1.5" style={{ color: "var(--danger)" }}>
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} />
+                      <span>ملاحظة خطأ شائع: {t.trap}</span>
                     </div>
                   )}
                 </button>
               );
             })}
-          </div>
+          </DataPanel>
         </div>
 
-        {/* Right column: Verbatim Repeats & Rare Items */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="arc-card rounded-2xl p-5 space-y-3">
-            <div className="flex items-center gap-2">
-              <CopyCheck className="w-4 h-4" style={{ color: "var(--c-exam)" }} />
-              <h3 className="text-base font-extrabold">التكرارات الحرفية والقوالب</h3>
+        {/* Side Column */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b" style={{ borderColor: "var(--border)" }}>
+              <h3 className="text-[18px] font-semibold">التكرارات الحرفية والقوالب</h3>
+              <span className="mono text-[12px]" style={{ color: "var(--text-muted)" }}>
+                {subject.verbatimRepeats.length}
+              </span>
             </div>
+
             <div className="space-y-3">
               {subject.verbatimRepeats.map((r) => (
-                <div
-                  key={r.id}
-                  className="rounded-xl p-3.5 border space-y-2"
-                  style={{ background: "var(--bg-deep)", borderColor: "var(--line-strong)" }}
-                >
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-extrabold">{r.title}</span>
-                    <span className="chip-exam px-2 py-0.5 rounded-full font-bold shrink-0">
-                      {r.repeatCount}
-                    </span>
+                <DataPanel key={r.id} className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[14px] font-semibold">{r.title}</span>
+                    <StatusBadge tone="danger">{r.repeatCount}</StatusBadge>
                   </div>
-                  <p className="text-xs leading-relaxed" dir="auto" style={{ color: "var(--ink-muted)" }}>
+                  <p
+                    className="text-[13px] leading-relaxed p-3 rounded-[4px] border"
+                    dir="auto"
+                    style={{
+                      background: "var(--bg-canvas)",
+                      borderColor: "var(--border)",
+                      color: "var(--text-secondary)",
+                    }}
+                  >
                     {r.excerpt}
                   </p>
-                  <div className="flex items-center justify-between text-[11px]" style={{ color: "var(--ink-soft)" }}>
-                    <span>{r.years}</span>
+                  <div className="flex items-center justify-between text-[12px]" style={{ color: "var(--text-muted)" }}>
+                    <span className="mono">{r.years}</span>
                     <span className="mono">ص {r.analysisPage}</span>
                   </div>
-                </div>
+                </DataPanel>
               ))}
             </div>
           </div>
 
-          <div className="arc-card rounded-2xl p-5 space-y-2.5">
-            <h3 className="text-sm font-extrabold" style={{ color: "var(--ink-muted)" }}>
-              حاجات نادرة (ظهرت مرة واحدة — أولوية أخيرة)
-            </h3>
-            <ul className="space-y-2 text-xs" style={{ color: "var(--ink-muted)" }}>
+          <div className="space-y-3">
+            <div className="pb-2 border-b" style={{ borderColor: "var(--border)" }}>
+              <h3 className="text-[16px] font-semibold" style={{ color: "var(--text-secondary)" }}>
+                موضوعات نادرة (ظهرت مرة واحدة)
+              </h3>
+            </div>
+            <ul className="space-y-2 text-[13px]" style={{ color: "var(--text-muted)" }}>
               {subject.rareItems.map((item, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <span style={{ color: "var(--ink-soft)" }}>○</span>
+                <li key={i} className="flex items-start gap-2.5 pb-2 border-b last:border-b-0" style={{ borderColor: "var(--border)" }}>
+                  <span className="mono text-[11px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -342,104 +371,100 @@ export function SubjectDossiersView({
         </div>
       </div>
 
-      {/* Exam format table */}
-      <div className="arc-card rounded-2xl overflow-hidden">
-        <div className="p-4 sm:p-5 border-b flex items-center justify-between" style={{ borderColor: "var(--line)" }}>
-          <h3 className="text-base font-extrabold">شكل الامتحان سنة بسنة</h3>
-          <span className="mono text-xs chip-muted px-2 py-0.5 rounded">
-            {subject.examFormats.length} امتحانات
-          </span>
+      {/* Exam Structure History Table */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b" style={{ borderColor: "var(--border)" }}>
+          <h3 className="text-[18px] font-semibold">بنية الامتحان وتوزيع الدرجات عبر السنوات</h3>
+          <EpistemicTag kind="historical" />
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-right min-w-[640px]">
-            <thead style={{ background: "var(--bg-deep)", color: "var(--ink-muted)" }}>
-              <tr>
-                <th className="p-3 font-bold">السنة</th>
-                <th className="p-3 font-bold">الممتحن</th>
-                <th className="p-3 font-bold">المدة</th>
-                <th className="p-3 font-bold text-center">الدرجة</th>
-                <th className="p-3 font-bold">الهيكل والتوزيع</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y" style={{ borderColor: "var(--line)" }}>
-              {subject.examFormats.map((f) => (
-                <tr key={f.year}>
-                  <td className="p-3 mono font-bold whitespace-nowrap">{f.year}</td>
-                  <td className="p-3 whitespace-nowrap">{f.examiner}</td>
-                  <td className="p-3 whitespace-nowrap" style={{ color: "var(--ink-muted)" }}>
-                    {f.duration}
-                  </td>
-                  <td className="p-3 text-center mono font-extrabold tabular" style={{ color: "var(--brand)" }}>
-                    {f.totalMarks}
-                  </td>
-                  <td className="p-3" style={{ color: "var(--ink-muted)" }}>
-                    {f.structure}
-                    {f.note && (
-                      <span className="block text-[11px] mt-0.5" style={{ color: "var(--c-section)" }}>
-                        ⚠ {f.note}
-                      </span>
-                    )}
-                  </td>
+        <DataPanel className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="ds-table min-w-[660px]">
+              <thead>
+                <tr>
+                  <th>السنة الدراسية</th>
+                  <th>الممتحن</th>
+                  <th>المدة</th>
+                  <th className="text-center">الدرجة</th>
+                  <th>توزيع الأسئلة</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {subject.examFormats.map((f) => (
+                  <tr key={f.year}>
+                    <td className="mono font-medium whitespace-nowrap">{f.year}</td>
+                    <td className="whitespace-nowrap">{f.examiner}</td>
+                    <td className="whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
+                      {f.duration}
+                    </td>
+                    <td className="text-center mono font-semibold tabular">{f.totalMarks}</td>
+                    <td style={{ color: "var(--text-secondary)" }}>
+                      {f.structure}
+                      {f.note && (
+                        <div className="text-[12px] mt-0.5 inline-flex items-center gap-1" style={{ color: "var(--gold-deep)" }}>
+                          <AlertTriangle className="w-3 h-3 shrink-0" /> {f.note}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DataPanel>
       </div>
 
-      {/* Linked Real Drive Files */}
-      <div className="arc-card rounded-2xl p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-base font-extrabold">
-            الملفات الحقيقية المرتبطة ({subject.driveFolder})
-          </h3>
-          <span className="mono text-xs chip-both px-2 py-0.5 rounded font-bold">
+      {/* Related Drive Documents */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b" style={{ borderColor: "var(--border)" }}>
+          <h3 className="text-[18px] font-semibold">الوثائق المرتبطة ({subject.driveFolder})</h3>
+          <span className="mono text-[12px]" style={{ color: "var(--text-muted)" }}>
             {relatedMaterials.length} ملف
           </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+
+        <DataPanel className="divide-y">
           {relatedMaterials.map((m) => {
             const meta = getMaterialTypeMeta(m.type);
             return (
               <div
                 key={m.id}
-                className="rounded-xl p-3 border flex items-center justify-between gap-2"
-                style={{ background: "var(--bg-deep)", borderColor: "var(--line)" }}
+                className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-[var(--bg-subtle)]/45 transition-colors"
+                style={{ borderColor: "var(--border)" }}
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className={cn(meta.chipClass, "text-[10px] px-1.5 py-0.5 rounded font-bold")}>
-                      {meta.label}
-                    </span>
-                    <span className="mono text-[10px]" style={{ color: "var(--ink-soft)" }}>
-                      {formatBytes(m.sizeBytes)}
-                    </span>
+                <div className="flex items-center gap-3 min-w-0">
+                  <DocThumbnail type={m.type} code={m.catalogCode} year={m.year} compact />
+                  <div className="min-w-0">
+                    <div className="text-[13.5px] font-medium truncate">{m.title}</div>
+                    <div className="flex items-center gap-2 text-[11.5px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+                      <span>{meta.label}</span>
+                      <span>·</span>
+                      <span className="mono">{formatBytes(m.sizeBytes)}</span>
+                    </div>
                   </div>
-                  <div className="text-xs font-bold truncate">{m.title}</div>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => onOpenMaterial(m, 1)}
-                    className="p-1.5 rounded-lg chip-brand cursor-pointer"
-                    title="معاينة داخلية"
+                    className="ds-btn-secondary px-2.5 py-1 text-[12px] font-medium inline-flex items-center gap-1 cursor-pointer"
                   >
-                    <Eye className="w-3.5 h-3.5" />
+                    <Eye className="w-3.5 h-3.5" strokeWidth={1.65} /> عرض
                   </button>
                   <a
                     href={m.driveViewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 rounded-lg chip-muted"
-                    title="فتح على Google Drive"
+                    className="ds-btn-ghost p-1.5"
+                    aria-label={`فتح ${m.title} على Google Drive`}
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.65} />
                   </a>
                 </div>
               </div>
             );
           })}
-        </div>
+        </DataPanel>
       </div>
     </div>
   );

@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
+import {
+  IBM_Plex_Sans,
+  IBM_Plex_Sans_Arabic,
+  IBM_Plex_Mono,
+} from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -10,17 +14,24 @@ const arabicFont = IBM_Plex_Sans_Arabic({
   display: "swap",
 });
 
-const monoFont = JetBrains_Mono({
-  variable: "--font-mono",
+const sansFont = IBM_Plex_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
+const monoFont = IBM_Plex_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "المَرصَد الأكاديمي — أرشيف وتحليل الامتحانات | كينج مريوط",
+  title: "المَرصَد الأكاديمي — منصة أرشيف وتحليل الامتحانات",
   description:
-    "منصة أرشيف وتحليل الامتحانات السابقة والمحاضرات والسكاشن للمعهد العالي للهندسة والتكنولوجيا — كينج مريوط (72 امتحان، 10 مواد، 6 سنين + ملحق 2019).",
+    "منصة ذكاء أكاديمي وأرشيف رقمي للامتحانات السابقة والمحاضرات والسكاشن — المعهد العالي للهندسة والتكنولوجيا، كينج مريوط.",
 };
 
 export default function RootLayout({
@@ -32,24 +43,24 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      data-theme="navy"
+      data-theme="light"
       suppressHydrationWarning
-      className={`${arabicFont.variable} ${monoFont.variable}`}
+      className={`${arabicFont.variable} ${sansFont.variable} ${monoFont.variable}`}
     >
       <body className="antialiased">
-        <div className="ambient-bg" aria-hidden="true" />
-        <div className="grain" aria-hidden="true" />
-        <div className="shell min-h-screen flex flex-col">{children}</div>
+        {children}
         <Toaster
           position="bottom-left"
-          richColors
           dir="rtl"
           toastOptions={{
             style: {
-              background: "var(--bg-surface-2)",
-              color: "var(--ink)",
-              border: "1px solid var(--line-strong)",
-              fontFamily: "var(--font-arabic), sans-serif",
+              background: "var(--bg-surface)",
+              color: "var(--text-primary)",
+              border: "1px solid var(--border-strong)",
+              borderRadius: "8px",
+              fontFamily: "var(--font-arabic), var(--font-sans), sans-serif",
+              fontSize: "13px",
+              boxShadow: "var(--shadow-popover)",
             },
           }}
         />

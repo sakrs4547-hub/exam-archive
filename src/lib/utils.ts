@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { MaterialType } from "./schema";
+import type { SemanticTone } from "@/components/ui/Primitives";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -14,103 +15,59 @@ export function formatBytes(bytes: number): string {
 
 export function shortSha(sha: string | null): string {
   if (!sha) return "غير مفحوص";
-  return `${sha.slice(0, 6)}…${sha.slice(-4)}`;
+  return `${sha.slice(0, 8)}…${sha.slice(-4)}`;
 }
 
 export function getMaterialTypeMeta(type: MaterialType): {
   label: string;
   labelEn: string;
-  chipClass: string;
-  spineClass: string;
-  colorVar: string;
+  tone: SemanticTone;
 } {
   switch (type) {
     case "exam":
-      return {
-        label: "امتحان",
-        labelEn: "EXAM",
-        chipClass: "chip-exam",
-        spineClass: "spine-exam",
-        colorVar: "var(--c-exam)",
-      };
+      return { label: "ورقة امتحان", labelEn: "EXAM", tone: "danger" };
     case "lecture":
-      return {
-        label: "محاضرة",
-        labelEn: "LEC",
-        chipClass: "chip-lecture",
-        spineClass: "spine-lecture",
-        colorVar: "var(--c-lecture)",
-      };
+      return { label: "محاضرة", labelEn: "LECTURE", tone: "steel" };
     case "section":
-      return {
-        label: "سكشن",
-        labelEn: "SEC",
-        chipClass: "chip-section",
-        spineClass: "spine-section",
-        colorVar: "var(--c-section)",
-      };
+      return { label: "سكشن", labelEn: "SECTION", tone: "gold" };
     case "sheet":
-      return {
-        label: "شيت / بنك أسئلة",
-        labelEn: "SHEET",
-        chipClass: "chip-section",
-        spineClass: "spine-section",
-        colorVar: "var(--c-section)",
-      };
+      return { label: "شيت / بنك أسئلة", labelEn: "SHEET", tone: "gold" };
     case "answer_key":
-      return {
-        label: "نموذج إجابة",
-        labelEn: "KEY",
-        chipClass: "chip-both",
-        spineClass: "spine-analysis",
-        colorVar: "var(--c-both)",
-      };
+      return { label: "نموذج إجابة", labelEn: "KEY", tone: "success" };
     case "analysis":
-      return {
-        label: "الملف التحليلي",
-        labelEn: "MASTER",
-        chipClass: "chip-both",
-        spineClass: "spine-analysis",
-        colorVar: "var(--c-both)",
-      };
+      return { label: "التقرير التحليلي", labelEn: "MASTER", tone: "success" };
     case "summary":
-      return {
-        label: "ملخص",
-        labelEn: "SUM",
-        chipClass: "chip-brand",
-        spineClass: "spine-lecture",
-        colorVar: "var(--brand)",
-      };
+      return { label: "ملخص", labelEn: "SUMMARY", tone: "neutral" };
   }
 }
 
 export function getRoundLabel(round: string): string {
   switch (round) {
     case "first":
-      return "ترم أول";
+      return "الترم الأول";
     case "second":
-      return "ترم ثانٍ";
+      return "الترم الثاني";
     case "midterm":
       return "ميدترم";
     default:
-      return "مرجع شامل";
+      return "مرجع عام";
   }
 }
 
 export function getPriorityMeta(priority: string): {
   label: string;
-  chipClass: string;
+  tone: SemanticTone;
 } {
   switch (priority) {
     case "guaranteed":
-      return { label: "شبه مؤكد", chipClass: "chip-exam" };
+      return { label: "شبه مؤكد", tone: "danger" };
     case "high":
-      return { label: "أولوية عالية", chipClass: "chip-section" };
+      return { label: "أولوية عالية", tone: "gold" };
     case "medium":
-      return { label: "متكرر", chipClass: "chip-lecture" };
+      return { label: "متكرر", tone: "steel" };
     case "dropped":
-      return { label: "اختفى مؤخراً", chipClass: "chip-muted" };
+      return { label: "اختفى مؤخراً", tone: "neutral" };
     default:
-      return { label: "نادر", chipClass: "chip-muted" };
+      return { label: "نادر", tone: "neutral" };
   }
 }
