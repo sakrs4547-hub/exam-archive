@@ -195,7 +195,7 @@ export function OverviewView({
           >
             {/* Soft archival backdrop slab */}
             <div
-              className="absolute inset-x-4 sm:inset-x-10 inset-y-6 rounded-[4px] border"
+              className="absolute inset-x-4 sm:inset-x-8 inset-y-1 rounded-[4px] border"
               style={{ background: "var(--bg-subtle)", borderColor: "var(--border)" }}
               aria-hidden="true"
             />
@@ -283,32 +283,31 @@ export function OverviewView({
             </button>
           </div>
 
-          <div className="flex gap-5 overflow-x-auto pb-3 no-scrollbar">
+          <div className="flex gap-4 overflow-x-auto pb-3 no-scrollbar xl:grid xl:grid-cols-8 xl:overflow-visible xl:pb-0">
             {ALL_EXAM_CONTACT_SHEET.map((item) => (
               <button
                 key={item.code}
                 type="button"
                 onClick={() => openExamByCode(item.code)}
-                className="shrink-0 w-[168px] sm:w-[186px] text-start group cursor-pointer space-y-2.5"
+                className="shrink-0 w-[156px] sm:w-[172px] xl:w-auto text-start group cursor-pointer space-y-2"
               >
                 <div className="archival-plate p-1 rounded-[2px] group-hover:-translate-y-1 transition-transform">
                   <div className="aspect-[3/4.1] overflow-hidden bg-white">
                     <img
                       src={item.src}
                       alt={`امتحان ${item.year}`}
-                      loading="lazy"
                       className="w-full h-full object-cover object-top"
                     />
                   </div>
                 </div>
                 <div className="space-y-0.5 px-0.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="mono text-[13px] font-semibold">{item.year}</span>
-                    <span className="mono text-[11px]" style={{ color: "var(--text-muted)" }}>
+                  <div className="flex items-baseline justify-between gap-1.5">
+                    <span className="mono text-[12px] font-semibold">{item.year}</span>
+                    <span className="mono text-[10.5px]" style={{ color: "var(--text-muted)" }}>
                       {item.pages}p
                     </span>
                   </div>
-                  <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>
+                  <div className="text-[11.5px] truncate" style={{ color: "var(--text-muted)" }}>
                     {item.note}
                   </div>
                 </div>
