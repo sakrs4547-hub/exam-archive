@@ -500,7 +500,13 @@ export function EvidenceViewerModal({
                   </div>
 
                   <span className="mono text-[12px] px-2.5 py-1 rounded-[4px] border" style={{ background: "var(--bg-surface)", borderColor: "var(--border)", color: "var(--text-secondary)" }}>
-                    PAGE {activePage}
+                    PAGE{" "}
+                    {viewerMode === "sheet" &&
+                    target.kind === "material" &&
+                    target.material &&
+                    SCAN_MANIFEST[target.material.catalogCode]?.[plateIdx]
+                      ? SCAN_MANIFEST[target.material.catalogCode][plateIdx].page
+                      : activePage}
                   </span>
                 </div>
 
