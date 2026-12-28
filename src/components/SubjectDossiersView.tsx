@@ -20,6 +20,7 @@ import {
   SUBJECTS,
   getMaterialsForSubject,
 } from "@/data/analysis-data";
+import { SUBJECT_ANALYSIS_SCAN } from "@/lib/scans";
 import type { DriveMaterial, RecurringTopic, SubjectProfile } from "@/lib/schema";
 import { formatBytes, getMaterialTypeMeta } from "@/lib/utils";
 import {
@@ -145,45 +146,67 @@ export function SubjectDossiersView({
             </div>
           </div>
 
-          <div className="flex flex-col sm:items-end gap-2.5">
-            <div
-              className="px-4 py-2.5 rounded-[6px] border text-center min-w-[116px]"
-              style={{ background: "var(--bg-subtle)", borderColor: "var(--border)" }}
-            >
-              <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                الدرجة الكلية
-              </div>
-              <div className="mono text-[24px] font-semibold tabular leading-tight" style={{ color: "var(--text-primary)" }}>
-                {subject.latestMarks}
-                {subject.previousMarks !== subject.latestMarks && (
-                  <span className="text-[12px] line-through ms-1.5 font-normal" style={{ color: "var(--text-muted)" }}>
-                    {subject.previousMarks}
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {analysisMaster && (
-                <button
-                  type="button"
-                  onClick={() => onOpenMaterial(analysisMaster, subject.analysisPageStart)}
-                  className="ds-btn-primary px-3 py-1.5 text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <FileText className="w-3.5 h-3.5" strokeWidth={1.7} /> ص {subject.analysisPageStart} من التقرير
-                </button>
-              )}
+          <div className="flex items-start gap-4">
+            {SUBJECT_ANALYSIS_SCAN[subject.id] && analysisMaster && (
               <button
                 type="button"
-                onClick={copySummary}
-                className="ds-btn-secondary px-3 py-1.5 text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                onClick={() => onOpenMaterial(analysisMaster, subject.analysisPageStart)}
+                className="hidden sm:block archival-plate p-1 rounded-[2px] w-[96px] shrink-0 cursor-pointer group"
+                title={`افتح صفحة ${subject.analysisPageStart} من التقرير`}
               >
-                {copied ? (
-                  <Check className="w-3.5 h-3.5" style={{ color: "var(--success)" }} strokeWidth={1.8} />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" strokeWidth={1.65} />
-                )}
-                نسخ الملخص
+                <div className="aspect-[3/4.2] overflow-hidden bg-white">
+                  <img
+                    src={SUBJECT_ANALYSIS_SCAN[subject.id]}
+                    alt={`صفحة تحليل ${subject.nameAr}`}
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="mono text-[9.5px] text-center pt-1 text-[#101D2B] opacity-75">
+                  P.{subject.analysisPageStart}
+                </div>
               </button>
+            )}
+
+            <div className="flex flex-col sm:items-end gap-2.5">
+              <div
+                className="px-4 py-2.5 rounded-[6px] border text-center min-w-[116px]"
+                style={{ background: "var(--bg-subtle)", borderColor: "var(--border)" }}
+              >
+                <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                  الدرجة الكلية
+                </div>
+                <div className="font-display text-[28px] font-bold tabular leading-tight" style={{ color: "var(--text-primary)" }}>
+                  {subject.latestMarks}
+                  {subject.previousMarks !== subject.latestMarks && (
+                    <span className="mono text-[12px] line-through ms-1.5 font-normal" style={{ color: "var(--text-muted)" }}>
+                      {subject.previousMarks}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {analysisMaster && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenMaterial(analysisMaster, subject.analysisPageStart)}
+                    className="ds-btn-primary px-3 py-1.5 text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5" strokeWidth={1.7} /> ص {subject.analysisPageStart} من التقرير
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={copySummary}
+                  className="ds-btn-secondary px-3 py-1.5 text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  {copied ? (
+                    <Check className="w-3.5 h-3.5" style={{ color: "var(--success)" }} strokeWidth={1.8} />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" strokeWidth={1.65} />
+                  )}
+                  نسخ الملخص
+                </button>
+              </div>
             </div>
           </div>
         </div>

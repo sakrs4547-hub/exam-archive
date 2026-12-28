@@ -156,6 +156,44 @@ body {
   unicode-bidi: embed;
 }
 
+.font-display {
+  font-family: var(--font-display), "Amiri", "Noto Naskh Arabic", Georgia, serif;
+}
+
+/* Tactile physical paper shadow for REAL scanned exam pages */
+.archival-plate {
+  background: #ffffff;
+  border: 1px solid rgba(16, 29, 43, 0.16);
+  box-shadow:
+    0 1px 2px rgba(16, 29, 43, 0.08),
+    0 10px 24px -10px rgba(16, 29, 43, 0.22);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.archival-plate:hover {
+  box-shadow:
+    0 2px 4px rgba(16, 29, 43, 0.1),
+    0 20px 38px -12px rgba(16, 29, 43, 0.32);
+}
+
+/* Full-bleed Midnight Navy editorial rhythm band */
+.band-navy {
+  background-color: #101D2B;
+  color: #F5F2EA;
+}
+html[data-theme="dark"] .band-navy {
+  background-color: #0B141E;
+  border-block: 1px solid #1F3144;
+}
+
+/* Dotted editorial leader row */
+.leader-dots {
+  flex: 1;
+  border-bottom: 1px dotted var(--border-strong);
+  margin-inline: 10px;
+  transform: translateY(-4px);
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

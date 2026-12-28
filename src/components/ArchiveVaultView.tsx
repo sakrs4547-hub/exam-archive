@@ -14,6 +14,7 @@ import {
   Info,
 } from "lucide-react";
 import { DRIVE_MATERIALS, DRIVE_ROOT_FOLDER_URL } from "@/data/analysis-data";
+import { MATERIAL_SCAN_BY_CODE } from "@/lib/scans";
 import type { DriveMaterial, MaterialType } from "@/lib/schema";
 import {
   formatBytes,
@@ -321,8 +322,24 @@ export function ArchiveVaultView({
                 className="p-4 flex flex-col sm:flex-row sm:items-center gap-4 transition-colors hover:bg-[var(--bg-subtle)]/50"
                 style={{ borderColor: "var(--border)" }}
               >
-                <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                  <DocThumbnail type={m.type} code={m.catalogCode} year={m.year} />
+                <div className="flex items-start gap-4 min-w-0 flex-1">
+                  {MATERIAL_SCAN_BY_CODE[m.catalogCode] ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenMaterial(m, 1)}
+                      className="archival-plate p-0.5 rounded-[2px] w-16 h-[86px] shrink-0 overflow-hidden cursor-pointer"
+                      aria-label={`معاينة غلاف ${m.title}`}
+                    >
+                      <img
+                        src={MATERIAL_SCAN_BY_CODE[m.catalogCode]}
+                        alt={m.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </button>
+                  ) : (
+                    <DocThumbnail type={m.type} code={m.catalogCode} year={m.year} />
+                  )}
                   <div className="min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="mono text-[11.5px] font-medium" style={{ color: "var(--text-muted)" }}>

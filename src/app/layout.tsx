@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import {
+  Amiri,
   IBM_Plex_Sans,
   IBM_Plex_Sans_Arabic,
   IBM_Plex_Mono,
 } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+
+const displayFont = Amiri({
+  variable: "--font-display",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "700"],
+  display: "swap",
+});
 
 const arabicFont = IBM_Plex_Sans_Arabic({
   variable: "--font-arabic",
@@ -29,9 +37,9 @@ const monoFont = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "المَرصَد الأكاديمي — منصة أرشيف وتحليل الامتحانات",
+  title: "المَرصَد الأكاديمي — أرشيف امتحانات كينج مريوط",
   description:
-    "منصة ذكاء أكاديمي وأرشيف رقمي للامتحانات السابقة والمحاضرات والسكاشن — المعهد العالي للهندسة والتكنولوجيا، كينج مريوط.",
+    "أرشيف تحريري ورقمي للامتحانات السابقة والمحاضرات والسكاشن — المعهد العالي للهندسة والتكنولوجيا، كينج مريوط (72 امتحاناً و67 وثيقة أصلية).",
 };
 
 export default function RootLayout({
@@ -45,7 +53,7 @@ export default function RootLayout({
       dir="rtl"
       data-theme="light"
       suppressHydrationWarning
-      className={`${arabicFont.variable} ${sansFont.variable} ${monoFont.variable}`}
+      className={`${displayFont.variable} ${arabicFont.variable} ${sansFont.variable} ${monoFont.variable}`}
     >
       <body className="antialiased">
         {children}
@@ -57,7 +65,7 @@ export default function RootLayout({
               background: "var(--bg-surface)",
               color: "var(--text-primary)",
               border: "1px solid var(--border-strong)",
-              borderRadius: "8px",
+              borderRadius: "6px",
               fontFamily: "var(--font-arabic), var(--font-sans), sans-serif",
               fontSize: "13px",
               boxShadow: "var(--shadow-popover)",

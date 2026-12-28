@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import type { DriveMaterial, RecurringTopic, SubjectProfile } from "@/lib/schema";
 import { formatBytes, getMaterialTypeMeta, shortSha } from "@/lib/utils";
+import { MATERIAL_SCAN_BY_CODE, SUBJECT_ANALYSIS_SCAN } from "@/lib/scans";
 import { getVisitorId, trackEvent } from "@/lib/telemetry";
 import {
   EpistemicTag,
@@ -64,7 +65,10 @@ export function EvidenceViewerModal({
     setReportNote("");
     setReportSent(false);
     setMobPane("details");
-    setViewerMode(target.kind === "material" ? "drive" : "sheet");
+    const hasScan =
+      target.kind === "topic" ||
+      (target.material && !!MATERIAL_SCAN_BY_CODE[target.material.catalogCode]);
+    setViewerMode(hasScan ? "sheet" : "drive");
   }, [target]);
 
   useEffect(() => {
@@ -530,68 +534,74 @@ export function EvidenceViewerModal({
                       title={localPdfName ?? "Local PDF"}
                     />
                   ) : (
-                    <div className="p-6 sm:p-8 overflow-y-auto space-y-5 flex-1">
-                      <div className="flex items-start justify-between gap-3 border-b pb-4" style={{ borderColor: "var(--border)" }}>
-                        <div className="space-y-1">
-                          <div className="mono text-[11px] tracking-wide" style={{ color: "var(--gold-deep)" }}>
-                            HIET KING MARRIOTT · ARCHIVAL RECORD
-                          </div>
-                          <h4 className="text-[19px] font-semibold">{title}</h4>
-                        </div>
-                        <IntegrityBadge verified={!!activeMaterial?.sha256} />
-                      </div>
+                    <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+                      {/* Real Scanned Archival Plate */}
+                      {(() => {
+                        const scanSrc =
+                          target.kind === "material" && target.material
+                            ? MATERIAL_SCAN_BY_CODE[target.material.catalogCode]
+                            : target.subject
+                            ? SUBJECT_ANALYSIS_SCAN[target.subject.id]
+                            : undefined;
+                        if (!scanSrc) return null;
+                        return (
+                          <figure className="space-y-2">
+                            <div className="archival-plate p-1.5 rounded-[2px] max-w-[520px] mx-auto bg-white">
+                              <img
+                                src={scanSrc}
+                                alt={title}
+                                className="w-full h-auto block"
+                              />
+                            </div>
+                            <figcaption className="text-center mono text-[11px]" style={{ color: "var(--text-muted)" }}>
+                              صورة أصلية غير معدّلة من الأرشيف الممسوح · {target.kind === "topic" ? `ANALYSIS P.${activePage}` : activeMaterial?.catalogCode}
+                            </figcaption>
+                          </figure>
+                        );
+                      })()}
 
                       {target.kind === "topic" && target.topic && target.subject ? (
-                        <div className="space-y-5 text-[14px] leading-relaxed">
+                        <div className="space-y-4 text-[13.5px] leading-relaxed border-t pt-4" style={{ borderColor: "var(--border)" }}>
                           <div
-                            className="p-4 rounded-[6px] border border-s-[3px]"
+                            className="p-4 rounded-[4px] border border-s-[3px]"
                             style={{
                               background: "var(--bg-canvas)",
                               borderColor: "var(--border)",
                               borderInlineStartColor: "var(--gold)",
                             }}
                           >
-                            <div className="text-[12px] font-medium mb-1.5" style={{ color: "var(--text-muted)" }}>
-                              النص المرجعي الموثّق (ص {target.topic.analysisPage})
+                            <div className="text-[11.5px] font-medium mb-1" style={{ color: "var(--text-muted)" }}>
+                              المقتطف الموثّق (ص {target.topic.analysisPage})
                             </div>
                             <p dir="auto">{target.topic.samplePrompt ?? target.topic.note}</p>
                           </div>
 
-                          <div className="space-y-2">
-                            <div className="text-[12.5px] font-semibold" style={{ color: "var(--text-primary)" }}>
-                              السجل الزمني للظهور
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                              {Object.entries(target.topic.yearMatrix).map(([y, lvl]) => (
-                                <StatusBadge
-                                  key={y}
-                                  tone={lvl === 3 ? "danger" : lvl === 2 ? "gold" : lvl === 1 ? "steel" : "neutral"}
-                                >
-                                  <span className="mono">{y}</span>: {lvl === 0 ? "غائب" : lvl === 1 ? "ظهر" : lvl === 2 ? "محوري" : "حرفي"}
-                                </StatusBadge>
-                              ))}
-                            </div>
+                          <div className="flex flex-wrap gap-2">
+                            {Object.entries(target.topic.yearMatrix).map(([y, lvl]) => (
+                              <StatusBadge
+                                key={y}
+                                tone={lvl === 3 ? "danger" : lvl === 2 ? "gold" : lvl === 1 ? "steel" : "neutral"}
+                              >
+                                <span className="mono">{y}</span>: {lvl === 0 ? "غائب" : lvl === 1 ? "ظهر" : lvl === 2 ? "محوري" : "حرفي"}
+                              </StatusBadge>
+                            ))}
                           </div>
-
-                          <p className="text-[12.5px] pt-3 border-t" style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}>
-                            الوثائق الأصلية لا يتم تعديل نصوصها أو رسوماتها. بدّل إلى <strong>معاينة Drive</strong> أو <strong>PDF محلي</strong> لعرض الصفحة الأصلية مباشرة.
-                          </p>
                         </div>
                       ) : activeMaterial ? (
-                        <div className="space-y-4 text-[14px]">
+                        <div className="space-y-3 text-[13px] border-t pt-4" style={{ borderColor: "var(--border)" }}>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold">{title}</span>
+                            <IntegrityBadge verified={!!activeMaterial.sha256} />
+                          </div>
                           <p style={{ color: "var(--text-secondary)" }}>
-                            وثيقة مفهرسة بكود{" "}
-                            <span className="mono font-semibold" style={{ color: "var(--text-primary)" }}>
-                              {activeMaterial.catalogCode}
-                            </span>
-                            . يمكنك استعراضها عبر <strong>معاينة Drive</strong> أو فتح نسختك المحلية عبر <strong>PDF محلي</strong> مع الانتقال المباشر للصفحة.
+                            معاينة الصفحة الأولى للوثيقة <span className="mono">{activeMaterial.catalogCode}</span>. لتصفّح جميع الصفحات ({activeMaterial.pageCount ?? "الكل"}) استخدم تبويب <strong>معاينة Drive</strong> أو <strong>PDF محلي</strong>.
                           </p>
-                          <dl className="divide-y border-y text-[13px]" style={{ borderColor: "var(--border)" }}>
-                            <div className="py-2.5 flex justify-between">
+                          <dl className="divide-y border-y text-[12.5px]" style={{ borderColor: "var(--border)" }}>
+                            <div className="py-2 flex justify-between">
                               <dt style={{ color: "var(--text-muted)" }}>المجموعة</dt>
                               <dd className="font-medium">{activeMaterial.folder}</dd>
                             </div>
-                            <div className="py-2.5 flex justify-between">
+                            <div className="py-2 flex justify-between">
                               <dt style={{ color: "var(--text-muted)" }}>البصمة الرقمية</dt>
                               <dd className="mono">{shortSha(activeMaterial.sha256)}</dd>
                             </div>
