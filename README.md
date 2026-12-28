@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# المَرصَد الأكاديمي — Exam Archive (`exam-archive`)
 
-## Getting Started
+منصة أرشيف وتحليل الامتحانات السابقة والمحاضرات والسكاشن لـ **المعهد العالي للهندسة والتكنولوجيا — كينج مريوط (الإسكندرية)**، مبنية بـ **Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 + Framer Motion + Recharts**.
 
-First, run the development server:
+## ما تم بناؤه ببيانات حقيقية
+- **استخراج كامل من التقرير التحليلي (55 صفحة)** + فهرسة **67 ملفاً حقيقياً** من Google Drive (`01-الملف-التحليلي`, `02-الامتحانات`, `03-المحاضرات`).
+- **72 امتحاناً محلّلاً** (64 ترم أول فريد + 8 صيفي) عبر **10 مواد أساسية** و**6 سنين** (2020/2021 ← 2025/2026) + **ملحق 2019**.
+- **بصمة SHA-256** محسوبة فعلياً للملف التحليلي وجميع ملفات الامتحانات الـ 8 (566 صفحة).
+- **الصفحات والوحدات:**
+  - **الرئيسية والمرصد:** Hero بحثي + عدّادات KPI + **خريطة حرارة تفاعلية Crosshair** (لكل المواد أو لموضوعات أي مادة) + 4 حقائق تنفيذية.
+  - **خزانة الأرشيف:** تصفية وبحث لكل الـ 67 ملف على Drive مع عرض بطاقات/جدول وحالة التحقق.
+  - **استوديو التحليلات:** رسم TF-IDF (`recharts`) + مقارنة الامتحانات والأفكار المضمونة + تحوّل 2025/2026 (`60 → 50` وتغيير الأكواد) + مقارنة مادتين وجهاً لوجه.
+  - **ملفات المواد (10):** لكل مادة الممتحنون، جدول شكل الامتحان سنة بسنة، الموضوعات بالتكرار، التكرارات الحرفية، الحاجات النادرة، ملحق 2019، والملفات المرتبطة.
+  - **عارض الأدلة المزدوج:** 3 أوضاع (ورقة الدليل الموثّق / معاينة Google Drive iframe / فتح PDF من جهاز الطالب مباشرة) + بلاغ خطأ بدون تسجيل (`POST /api/report`).
+  - **وضع ليلة الامتحان (80/20):** قائمة أعلى عائد لكل الـ 10 مواد (من صفحة 51) مع عدّاد دائري محفوظ في `localStorage`.
+  - **غرفة عمليات الأدمن (`/admin`):** تتبّع مجهول لحظي (`POST /api/track` بـ `sendBeacon`)، البحث الصفري، إدارة البلاغات، استبعاد جهاز الأدمن، وتصدير CSV.
 
+## التشغيل المحلي
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## متغيرات البيئة (اختياري لتفعيل الحفظ المركزي على Supabase)
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+ADMIN_EMAIL=
+NEXT_PUBLIC_R2_BASE_URL=
+```
+مخطط قاعدة البيانات جاهز للتنفيذ في [`supabase/schema.sql`](./supabase/schema.sql).

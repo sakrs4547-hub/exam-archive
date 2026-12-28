@@ -58,11 +58,11 @@ export const RecurringTopicSchema = z.object({
   yearMatrix: z.record(z.string(), z.number().min(0).max(3)), // 0=absent, 1=appeared, 2=core/multi, 3=verbatim repeat
   priority: z.enum(["guaranteed", "high", "medium", "rare", "dropped"]),
   syllabusStatus: z.enum(["current", "deprecated", "new_2026", "returned_2019"]),
-  note: z.string(),
+  note: z.string().optional(),
   trap: z.string().optional(),
   analysisPage: z.number().int().positive(),
   samplePrompt: z.string().optional(),
-  linkedMaterialIds: z.array(z.string()).default([]),
+  linkedMaterialIds: z.array(z.string()).optional(),
 });
 export type RecurringTopic = z.infer<typeof RecurringTopicSchema>;
 
