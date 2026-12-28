@@ -1,3 +1,13 @@
+import rawManifest from "@/data/scan-manifest.json";
+
+export interface ScanPlate {
+  page: number;
+  src: string;
+}
+
+export const SCAN_MANIFEST: Record<string, ScanPlate[]> =
+  rawManifest as Record<string, ScanPlate[]>;
+
 export const SUBJECT_ANALYSIS_SCAN: Record<string, string> = {
   phy1: "/scans/analysis-phy1.webp",
   phy2: "/scans/analysis-phy2.webp",

@@ -1,0 +1,192 @@
+{
+  "EXM-2026-T1A": [
+    {
+      "page": 1,
+      "src": "/scans/exam-2026.webp"
+    },
+    {
+      "page": 2,
+      "src": "/scans/page-2026-p2.webp"
+    },
+    {
+      "page": 5,
+      "src": "/scans/page-2026-p5.webp"
+    },
+    {
+      "page": 17,
+      "src": "/scans/page-2026-p17.webp"
+    }
+  ],
+  "EXM-2026-T1B": [
+    {
+      "page": 1,
+      "src": "/scans/exam-2026_2.webp"
+    },
+    {
+      "page": 9,
+      "src": "/scans/page-2026_2-p9.webp"
+    },
+    {
+      "page": 18,
+      "src": "/scans/page-2026_2-p18.webp"
+    }
+  ],
+  "EXM-2025-T1": [
+    {
+      "page": 1,
+      "src": "/scans/exam-2025.webp"
+    },
+    {
+      "page": 7,
+      "src": "/scans/page-2025-p7.webp"
+    },
+    {
+      "page": 14,
+      "src": "/scans/page-2025-p14.webp"
+    },
+    {
+      "page": 22,
+      "src": "/scans/page-2025-p22.webp"
+    }
+  ],
+  "EXM-2024-T1": [
+    {
+      "page": 1,
+      "src": "/scans/exam-2024.webp"
+    },
+    {
+      "page": 5,
+      "src": "/scans/page-2024-p5.webp"
+    },
+    {
+      "page": 9,
+      "src": "/scans/page-2024-p9.webp"
+    },
+    {
+      "page": 20,
+      "src": "/scans/page-2024-p20.webp"
+    }
+  ],
+  "EXM-2023-T1": [
+    {
+      "page": 2,
+      "src": "/scans/exam-2023.webp"
+    },
+    {
+      "page": 6,
+      "src": "/scans/page-2023-p6.webp"
+    },
+    {
+      "page": 15,
+      "src": "/scans/page-2023-p15.webp"
+    },
+    {
+      "page": 24,
+      "src": "/scans/page-2023-p24.webp"
+    }
+  ],
+  "EXM-2022-T1": [
+    {
+      "page": 1,
+      "src": "/scans/exam-2022.webp"
+    },
+    {
+      "page": 5,
+      "src": "/scans/page-2022-p5.webp"
+    },
+    {
+      "page": 12,
+      "src": "/scans/page-2022-p12.webp"
+    },
+    {
+      "page": 22,
+      "src": "/scans/page-2022-p22.webp"
+    }
+  ],
+  "EXM-2020-T1": [
+    {
+      "page": 1,
+      "src": "/scans/exam-2020.webp"
+    },
+    {
+      "page": 4,
+      "src": "/scans/page-2020-p4.webp"
+    },
+    {
+      "page": 10,
+      "src": "/scans/page-2020-p10.webp"
+    }
+  ],
+  "EXM-2019-SUP": [
+    {
+      "page": 1,
+      "src": "/scans/exam-2019.webp"
+    },
+    {
+      "page": 10,
+      "src": "/scans/page-2019-p10.webp"
+    },
+    {
+      "page": 30,
+      "src": "/scans/page-2019-p30.webp"
+    },
+    {
+      "page": 55,
+      "src": "/scans/page-2019-p55.webp"
+    }
+  ],
+  "ANL-MASTER-55": [
+    {
+      "page": 1,
+      "src": "/scans/analysis-cover.webp"
+    },
+    {
+      "page": 2,
+      "src": "/scans/analysis-summary.webp"
+    },
+    {
+      "page": 4,
+      "src": "/scans/analysis-phy1.webp"
+    },
+    {
+      "page": 11,
+      "src": "/scans/analysis-phy2.webp"
+    },
+    {
+      "page": 16,
+      "src": "/scans/analysis-math1.webp"
+    },
+    {
+      "page": 21,
+      "src": "/scans/analysis-math2.webp"
+    },
+    {
+      "page": 26,
+      "src": "/scans/analysis-mech1.webp"
+    },
+    {
+      "page": 31,
+      "src": "/scans/analysis-mech2.webp"
+    },
+    {
+      "page": 34,
+      "src": "/scans/analysis-draw1.webp"
+    },
+    {
+      "page": 38,
+      "src": "/scans/analysis-draw2.webp"
+    },
+    {
+      "page": 42,
+      "src": "/scans/analysis-eng.webp"
+    },
+    {
+      "page": 46,
+      "src": "/scans/analysis-hist.webp"
+    },
+    {
+      "page": 51,
+      "src": "/scans/analysis-cram.webp"
+    }
+  ]
+}

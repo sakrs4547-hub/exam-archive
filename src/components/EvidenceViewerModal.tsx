@@ -16,7 +16,7 @@ import {
 import { toast } from "sonner";
 import type { DriveMaterial, RecurringTopic, SubjectProfile } from "@/lib/schema";
 import { formatBytes, getMaterialTypeMeta, shortSha } from "@/lib/utils";
-import { MATERIAL_SCAN_BY_CODE, SUBJECT_ANALYSIS_SCAN } from "@/lib/scans";
+import { MATERIAL_SCAN_BY_CODE, SCAN_MANIFEST, SUBJECT_ANALYSIS_SCAN } from "@/lib/scans";
 import { getVisitorId, trackEvent } from "@/lib/telemetry";
 import {
   EpistemicTag,
@@ -50,6 +50,7 @@ export function EvidenceViewerModal({
 }: EvidenceViewerModalProps) {
   const [viewerMode, setViewerMode] = useState<"sheet" | "drive" | "local">("sheet");
   const [mobPane, setMobPane] = useState<"details" | "pdf">("details");
+  const [plateIdx, setPlateIdx] = useState(0);
   const [localPdfUrl, setLocalPdfUrl] = useState<string | null>(null);
   const [localPdfName, setLocalPdfName] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -65,6 +66,7 @@ export function EvidenceViewerModal({
     setReportNote("");
     setReportSent(false);
     setMobPane("details");
+    setPlateIdx(0);
     const hasScan =
       target.kind === "topic" ||
       (target.material && !!MATERIAL_SCAN_BY_CODE[target.material.catalogCode]);
@@ -535,26 +537,52 @@ export function EvidenceViewerModal({
                     />
                   ) : (
                     <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-                      {/* Real Scanned Archival Plate */}
+                      {/* Multi-Page Real Scanned Archival Plates */}
                       {(() => {
-                        const scanSrc =
+                        const plates =
                           target.kind === "material" && target.material
-                            ? MATERIAL_SCAN_BY_CODE[target.material.catalogCode]
-                            : target.subject
-                            ? SUBJECT_ANALYSIS_SCAN[target.subject.id]
-                            : undefined;
-                        if (!scanSrc) return null;
+                            ? SCAN_MANIFEST[target.material.catalogCode] ??
+                              (MATERIAL_SCAN_BY_CODE[target.material.catalogCode]
+                                ? [{ page: 1, src: MATERIAL_SCAN_BY_CODE[target.material.catalogCode] }]
+                                : [])
+                            : target.subject && SUBJECT_ANALYSIS_SCAN[target.subject.id]
+                            ? [{ page: target.topic?.analysisPage ?? activePage, src: SUBJECT_ANALYSIS_SCAN[target.subject.id] }]
+                            : [];
+                        if (plates.length === 0) return null;
+                        const safePlate = plates[Math.min(plateIdx, plates.length - 1)];
                         return (
-                          <figure className="space-y-2">
-                            <div className="archival-plate p-1.5 rounded-[2px] max-w-[520px] mx-auto bg-white">
+                          <figure className="space-y-3">
+                            {plates.length > 1 && (
+                              <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                                {plates.map((pl, idx) => (
+                                  <button
+                                    key={pl.src}
+                                    type="button"
+                                    onClick={() => setPlateIdx(idx)}
+                                    className="shrink-0 w-12 rounded-[2px] border p-0.5 cursor-pointer transition-opacity"
+                                    style={{
+                                      borderColor: idx === plateIdx ? "var(--gold)" : "var(--border)",
+                                      opacity: idx === plateIdx ? 1 : 0.6,
+                                      background: "#fff",
+                                    }}
+                                    title={`صفحة ${pl.page}`}
+                                  >
+                                    <img src={pl.src} alt={`صفحة ${pl.page}`} className="w-full aspect-[3/4] object-cover object-top" />
+                                    <div className="mono text-[9.5px] text-center text-[#101D2B]">{pl.page}</div>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                            <div className="archival-plate p-1.5 rounded-[2px] max-w-[540px] mx-auto bg-white">
                               <img
-                                src={scanSrc}
-                                alt={title}
+                                src={safePlate.src}
+                                alt={`${title} — صفحة ${safePlate.page}`}
                                 className="w-full h-auto block"
                               />
                             </div>
                             <figcaption className="text-center mono text-[11px]" style={{ color: "var(--text-muted)" }}>
-                              صورة أصلية غير معدّلة من الأرشيف الممسوح · {target.kind === "topic" ? `ANALYSIS P.${activePage}` : activeMaterial?.catalogCode}
+                              صورة أصلية من الأرشيف الممسوح · ص {safePlate.page}
+                              {plates.length > 1 ? ` (${plateIdx + 1} من ${plates.length} معاينات محلية)` : ""}
                             </figcaption>
                           </figure>
                         );

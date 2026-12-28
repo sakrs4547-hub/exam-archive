@@ -17,7 +17,7 @@ import { trackEvent } from "@/lib/telemetry";
 interface OverviewViewProps {
   onNavigateTab: (tab: "archive" | "analytics" | "topics" | "study" | "admin") => void;
   onSelectSubject: (subjectId: string) => void;
-  onOpenStudy: (mode: "plan" | "flash" | "top20") => void;
+  onOpenStudy: (mode: "plan" | "flash" | "top20" | "mock") => void;
   onOpenExamNight: () => void;
   onOpenTopicEvidence: (topic: RecurringTopic, subject: SubjectProfile) => void;
   onOpenMaterialEvidence: (material: DriveMaterial, page?: number) => void;
@@ -501,9 +501,12 @@ export function OverviewView({
               اضغط على أي مادة عشان تفتح ملفها الكامل وصورة صفحتها من التقرير.
             </p>
           </div>
-          <div className="flex items-center gap-4 text-[13px] font-medium">
+          <div className="flex flex-wrap items-center gap-4 text-[13px] font-medium">
             <button type="button" onClick={() => onOpenStudy("plan")} className="underline underline-offset-4 cursor-pointer">
               خطة مذاكرة بالوقت
+            </button>
+            <button type="button" onClick={() => onOpenStudy("mock")} className="underline underline-offset-4 cursor-pointer" style={{ color: "var(--gold-deep)" }}>
+              امتحان تجريبي بمؤقت
             </button>
             <button type="button" onClick={() => onOpenStudy("top20")} className="underline underline-offset-4 cursor-pointer">
               أهم 20 فكرة

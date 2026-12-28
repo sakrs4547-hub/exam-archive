@@ -29,6 +29,7 @@ import { AnalyticsStudioView } from "./AnalyticsStudioView";
 import { SubjectDossiersView } from "./SubjectDossiersView";
 import { StudyHubView } from "./StudyHubView";
 import { AdminOpsView } from "./AdminOpsView";
+import { AdminAuthGate } from "./AdminAuthGate";
 import { EvidenceViewerModal, type EvidenceTarget } from "./EvidenceViewerModal";
 
 export type TabId =
@@ -58,7 +59,7 @@ export function ArchiveShell({ initialTab = "overview" }: { initialTab?: TabId }
   const [examNight, setExamNight] = useState(false);
   const [cramDone, setCramDone] = useState<Record<string, boolean>>({});
   const [selectedSubject, setSelectedSubject] = useState("phy1");
-  const [studyMode, setStudyMode] = useState<"plan" | "flash" | "top20">("plan");
+  const [studyMode, setStudyMode] = useState<"plan" | "flash" | "top20" | "mock">("plan");
   const [vaultQuery, setVaultQuery] = useState("");
   const [evidence, setEvidence] = useState<EvidenceTarget | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -539,7 +540,11 @@ export function ArchiveShell({ initialTab = "overview" }: { initialTab?: TabId }
                       onOpenMaterial={openMaterialEvidence}
                     />
                   )}
-                  {tab === "admin" && <AdminOpsView />}
+                  {tab === "admin" && (
+                    <AdminAuthGate>
+                      <AdminOpsView />
+                    </AdminAuthGate>
+                  )}
                 </div>
               )}
             </motion.div>

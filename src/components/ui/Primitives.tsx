@@ -279,7 +279,7 @@ export function SectionHeader({
           </div>
         )}
         <h2
-          className="text-[20px] sm:text-[22px] font-semibold tracking-tight leading-snug"
+          className="font-display text-[28px] sm:text-[32px] font-bold tracking-tight leading-snug"
           style={{ color: "var(--text-primary)" }}
         >
           {title}

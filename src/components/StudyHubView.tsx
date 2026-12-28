@@ -14,11 +14,13 @@ import {
   Check,
   AlertTriangle,
   Printer,
+  Timer,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ALL_TOPICS, SUBJECTS } from "@/data/analysis-data";
 import type { RecurringTopic, SubjectProfile } from "@/lib/schema";
 import { trackEvent } from "@/lib/telemetry";
+import { MockExamPanel } from "./MockExamPanel";
 import {
   DataPanel,
   EpistemicTag,
@@ -27,7 +29,7 @@ import {
   StatusBadge,
 } from "./ui/Primitives";
 
-type StudyMode = "plan" | "flash" | "top20";
+type StudyMode = "plan" | "mock" | "flash" | "top20";
 
 interface StudyHubViewProps {
   onOpenTopicEvidence: (topic: RecurringTopic, subject: SubjectProfile) => void;
@@ -192,6 +194,7 @@ export function StudyHubView({
       >
         {[
           { id: "plan" as const, label: "خطة بالوقت", icon: Clock },
+          { id: "mock" as const, label: "امتحان تجريبي بمؤقت", icon: Timer },
           { id: "flash" as const, label: "بطاقات المراجعة", icon: Layers },
           { id: "top20" as const, label: "أهم 20 فكرة", icon: Trophy },
         ].map((m) => {
@@ -219,6 +222,10 @@ export function StudyHubView({
           );
         })}
       </div>
+
+      {mode === "mock" && (
+        <MockExamPanel onOpenTopicEvidence={onOpenTopicEvidence} />
+      )}
 
       {/* MODE 1: Time-Budget Plan */}
       {mode === "plan" && (
