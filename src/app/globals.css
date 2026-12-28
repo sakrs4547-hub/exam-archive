@@ -134,7 +134,7 @@ body {
     "Noto Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.55;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100%;
   transition: background-color 180ms ease, color 180ms ease;
 }

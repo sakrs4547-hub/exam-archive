@@ -194,29 +194,32 @@ export function AdminOpsView() {
 
       {/* Restrained 4-column Hairline KPI Ledger */}
       <DataPanel className="overflow-hidden">
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse" style={{ borderColor: "var(--border)" }}>
-          <div className="p-5 space-y-1">
+        <div
+          className="grid grid-cols-2 lg:grid-cols-4 gap-px"
+          style={{ background: "var(--border)" }}
+        >
+          <div className="p-5 space-y-1" style={{ background: "var(--bg-surface)" }}>
             <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>أحداث الجلسة الحالية</div>
             <div className="mono text-[28px] font-semibold tabular">{events.length}</div>
             <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>
               ديسكتوب: {deviceSplit.desktop} · موبايل: {deviceSplit.mobile}
             </div>
           </div>
-          <div className="p-5 space-y-1">
+          <div className="p-5 space-y-1" style={{ background: "var(--bg-surface)" }}>
             <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>البحث الصفري (محتوى ناقص)</div>
             <div className="mono text-[28px] font-semibold tabular" style={{ color: zeroSearches.length > 0 ? "var(--danger)" : "var(--text-primary)" }}>
               {zeroSearches.length}
             </div>
             <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>استعلامات بلا نتائج</div>
           </div>
-          <div className="p-5 space-y-1">
+          <div className="p-5 space-y-1" style={{ background: "var(--bg-surface)" }}>
             <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>البلاغات الواردة</div>
             <div className="mono text-[28px] font-semibold tabular">{reports.length}</div>
             <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>
               {reports.filter((r) => r.status === "new").length} مفتوحة
             </div>
           </div>
-          <div className="p-5 space-y-1">
+          <div className="p-5 space-y-1" style={{ background: "var(--bg-surface)" }}>
             <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>وثائق مفهرسة</div>
             <div className="mono text-[28px] font-semibold tabular">{DRIVE_MATERIALS.length}</div>
             <div className="text-[12px]" style={{ color: "var(--text-muted)" }}>
